@@ -1,0 +1,2618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Harri — Your Own AI Employee</title>
+<!-- Favicon: inline SVG (works in modern browsers, no external file needed) -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230C0D10'/><text x='16' y='22' font-family='Inter,sans-serif' font-size='20' font-weight='900' fill='%23E8A94C' text-anchor='middle'>H</text></svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%230C0D10'/><text x='90' y='125' font-family='Inter,sans-serif' font-size='115' font-weight='900' fill='%23E8A94C' text-anchor='middle'>H</text></svg>">
+<meta name="theme-color" content="#0C0D10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-0: #0C0D10;
+    --bg-1: #131418;
+    --bg-2: #1A1C22;
+    --bg-3: #22252C;
+    --border: rgba(255,255,255,0.06);
+    --border-2: rgba(255,255,255,0.10);
+    --text: #F5F3EE;
+    --text-2: rgba(245,243,238,0.65);
+    --text-3: rgba(245,243,238,0.40);
+    --text-4: rgba(245,243,238,0.22);
+    --amber: #E8A94C;
+    --amber-soft: rgba(232,169,76,0.14);
+    --amber-ring: rgba(232,169,76,0.28);
+    --green: #6FB574;
+    --red-soft: rgba(229,126,120,0.75);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg-0); color: var(--text); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { overflow-x: hidden; }
+
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; border: 0; background: none; color: inherit; cursor: pointer; }
+
+  /* ------------- Typography helpers ------------- */
+  .eyebrow {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    font-weight: 500;
+  }
+  .eyebrow .dot { color: var(--amber); }
+
+  .display {
+    font-weight: 700;
+    letter-spacing: -0.028em;
+    line-height: 1.02;
+  }
+
+  .hero h1 { font-size: clamp(44px, 6.2vw, 84px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.02; }
+  .section-title { font-size: clamp(34px, 4vw, 56px); font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; }
+  .section-title em { font-style: normal; color: var(--amber); }
+
+  .lede { font-size: 18px; line-height: 1.6; color: var(--text-2); font-weight: 400; max-width: 58ch; }
+  .small { font-size: 13px; line-height: 1.5; color: var(--text-3); }
+
+  /* ------------- Layout ------------- */
+  .page { width: 100%; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+
+  section { position: relative; }
+  .sec-head { display: flex; flex-direction: column; gap: 16px; max-width: 720px; margin-bottom: 56px; }
+
+  /* ------------- Nav ------------- */
+  nav.top {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(12,13,16,0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 300ms var(--ease);
+  }
+  nav.top.scrolled { border-color: var(--border); }
+  nav.top .inner { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  nav.top .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -0.01em; }
+  nav.top .brand .mark {
+    width: 24px; height: 24px; border-radius: 7px;
+    background: linear-gradient(145deg, #E8A94C 0%, #C98A2E 100%);
+    display: grid; place-items: center;
+    color: #1A1204; font-weight: 800; font-size: 13px; letter-spacing: -0.02em;
+    box-shadow: 0 0 0 1px rgba(232,169,76,0.2), inset 0 1px 0 rgba(255,255,255,0.25);
+  }
+  nav.top .links { display: flex; gap: 32px; }
+  nav.top .links a { font-size: 14px; color: var(--text-2); font-weight: 500; transition: color 200ms var(--ease); }
+  nav.top .links a:hover { color: var(--text); }
+  nav.top .cta { font-size: 13.5px; font-weight: 600; padding: 9px 16px; border-radius: 10px; background: var(--amber); color: #1A1204; letter-spacing: -0.01em; transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); }
+  nav.top .cta:hover { box-shadow: 0 6px 22px rgba(232,169,76,0.22); transform: translateY(-1px); }
+
+  /* ------------- Buttons ------------- */
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 15px 22px; border-radius: 12px; font-weight: 600; font-size: 15px; letter-spacing: -0.005em; transition: all 300ms var(--ease); cursor: pointer; }
+  .btn-primary { background: var(--amber); color: #1A1204; box-shadow: 0 10px 30px -12px rgba(232,169,76,0.55), inset 0 1px 0 rgba(255,255,255,0.18); }
+  .btn-primary:hover { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 14px 36px -10px rgba(232,169,76,0.55), inset 0 1px 0 rgba(255,255,255,0.18); }
+  .btn-secondary { border: 1px solid var(--border-2); color: var(--text); background: transparent; }
+  .btn-secondary:hover { border-color: rgba(255,255,255,0.22); background: rgba(255,255,255,0.02); }
+  .btn .arr { display: inline-block; transition: transform 300ms var(--ease); }
+  .btn:hover .arr { transform: translateX(3px); }
+
+  /* ------------- Hero ------------- */
+  .hero { padding: 72px 0 120px; position: relative; overflow: hidden; }
+  .hero .bg-glow {
+    position: absolute; pointer-events: none; inset: 0;
+    background:
+      radial-gradient(ellipse 800px 520px at 62% 58%, rgba(232,169,76,0.10), transparent 70%),
+      radial-gradient(ellipse 600px 420px at 10% 20%, rgba(232,169,76,0.04), transparent 70%);
+  }
+  .hero .grid {
+    position: relative;
+    display: grid; grid-template-columns: 1.05fr 0.95fr;
+    gap: 56px; align-items: center;
+  }
+  .hero .copy { max-width: 600px; }
+  .hero .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 7px 12px; border-radius: 999px;
+    border: 1px solid var(--border-2);
+    background: rgba(255,255,255,0.02);
+    margin-bottom: 28px;
+  }
+  .hero .pill .status { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .hero h1 { margin-bottom: 22px; }
+  .hero h1 span { color: var(--text-3); }
+  .hero .sub { font-size: 19px; line-height: 1.55; color: var(--text-2); margin-bottom: 36px; max-width: 540px; }
+  .hero .ctas { display: flex; gap: 12px; margin-bottom: 22px; }
+  .hero .trust { display: flex; align-items: center; gap: 14px 20px; color: var(--text-3); font-size: 13px; flex-wrap: wrap; }
+  .hero .trust > span:not(.sep) { display: inline-flex; align-items: center; }
+  .hero .trust .sep { width: 1px; height: 14px; background: var(--border-2); }
+  .hero .trust .oc-short { display: none; }
+  @media (max-width: 768px) {
+    .hero .trust .oc-long { display: none; }
+    .hero .trust .oc-short { display: inline; }
+  }
+
+  /* Powered-by OpenClaw badge (hero) */
+  .oc-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    margin-bottom: 22px;
+    padding: 8px 14px;
+    background: rgba(232,169,76,0.05);
+    border: 1px solid rgba(232,169,76,0.18);
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--text-2);
+    width: fit-content;
+  }
+  .oc-badge .oc-mark { color: var(--amber); font-size: 9px; transform: translateY(-0.5px); }
+  .oc-badge .oc-label { font-weight: 500; }
+  .oc-badge .oc-sep { color: var(--text-4); }
+  .oc-badge .oc-trigger {
+    background: none; border: 0; cursor: pointer;
+    color: var(--amber); font: inherit; letter-spacing: inherit; text-transform: inherit;
+    padding: 2px 0; display: inline-flex; align-items: center; gap: 3px;
+    transition: opacity 150ms var(--ease);
+  }
+  .oc-badge .oc-trigger:hover { opacity: 0.78; }
+  .oc-badge .oc-trigger .arr { font-size: 10px; }
+
+  /* Inline OpenClaw trigger (ownership card) */
+  .oc-inline {
+    background: none; border: 0; cursor: pointer;
+    color: var(--amber); font: inherit; padding: 0;
+    display: inline; text-decoration: underline; text-decoration-color: rgba(232,169,76,0.35);
+    text-underline-offset: 3px; transition: text-decoration-color 150ms var(--ease);
+  }
+  .oc-inline:hover { text-decoration-color: var(--amber); }
+
+  /* Jensen quote block (Smart Money centerpiece) */
+  .smart-money .jensen {
+    position: relative;
+    margin: 48px 0 72px;
+    padding: 48px 20px 40px;
+    max-width: 1040px;
+    text-align: center;
+  }
+  .smart-money .jensen-mark {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+    font-family: 'Fraunces', 'Times New Roman', serif;
+    font-size: 160px; line-height: 1;
+    color: rgba(232,169,76,0.16);
+    font-weight: 400; pointer-events: none;
+    font-style: italic;
+  }
+  .smart-money .jensen-quote {
+    font-family: 'Fraunces', 'Times New Roman', serif;
+    font-size: clamp(30px, 4.6vw, 60px);
+    line-height: 1.12; letter-spacing: -0.025em;
+    font-weight: 400;
+    color: var(--text);
+    margin: 0 0 28px;
+    text-wrap: balance;
+  }
+  .smart-money .jensen-cite {
+    display: flex; flex-direction: column; gap: 4px;
+    align-items: center;
+    font-size: 13px; color: var(--text-3);
+  }
+  .smart-money .jensen-cite .who { color: var(--text-2); font-size: 14px; }
+  .smart-money .jensen-cite .who b { color: var(--text); font-weight: 600; }
+  .smart-money .jensen-cite .where { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.04em; color: var(--text-4); }
+
+  /* OpenClaw popover / sheet */
+  .oc-pop {
+    position: fixed; inset: 0; z-index: 200;
+    display: none;
+    pointer-events: none;
+  }
+  .oc-pop[data-open="true"] { display: block; pointer-events: auto; }
+  .oc-pop .oc-backdrop {
+    position: absolute; inset: 0;
+    background: rgba(8,9,12,0.6);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transition: opacity 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .oc-pop[data-open="true"] .oc-backdrop { opacity: 1; }
+  .oc-pop .oc-card {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, calc(-50% + 12px));
+    width: min(460px, calc(100vw - 40px));
+    background: #16181D;
+    border: 1px solid var(--border-2);
+    border-radius: 20px;
+    padding: 28px 28px 24px;
+    box-shadow: 0 40px 100px -30px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.02);
+    opacity: 0;
+    transition: opacity 250ms cubic-bezier(0.22, 1, 0.36, 1), transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .oc-pop[data-open="true"] .oc-card {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+  .oc-pop .oc-head {
+    display: flex; align-items: center; gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 14px;
+  }
+  .oc-pop .oc-head .dia { font-size: 9px; }
+  .oc-pop h3 {
+    font-size: 24px; font-weight: 700; letter-spacing: -0.02em;
+    color: var(--text); margin-bottom: 14px; line-height: 1.15;
+  }
+  .oc-pop p {
+    font-size: 14.5px; line-height: 1.6; color: var(--text-2);
+    margin-bottom: 12px;
+  }
+  .oc-pop p:last-of-type { margin-bottom: 0; }
+  .oc-pop p b { color: var(--text); font-weight: 600; }
+  .oc-pop .oc-external {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-3); text-decoration: none;
+    padding-top: 14px; border-top: 1px solid var(--border);
+    width: 100%;
+    transition: color 150ms var(--ease);
+  }
+  .oc-pop .oc-external:hover { color: var(--amber); }
+  .oc-pop .oc-close {
+    position: absolute; top: 14px; right: 14px;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    color: var(--text-2); cursor: pointer;
+    display: grid; place-items: center;
+    transition: background 150ms var(--ease), color 150ms var(--ease);
+  }
+  .oc-pop .oc-close:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+  .oc-pop .oc-close svg { width: 14px; height: 14px; }
+
+  /* Mobile: slide up as bottom sheet */
+  @media (max-width: 640px) {
+    .oc-pop .oc-card {
+      left: 0; top: auto; bottom: 0;
+      width: 100%;
+      transform: translate(0, 100%);
+      border-radius: 22px 22px 0 0;
+      padding: 28px 24px 32px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .oc-pop[data-open="true"] .oc-card { transform: translate(0, 0); }
+    .oc-pop .oc-card::before {
+      content: ""; display: block; width: 42px; height: 4px; border-radius: 2px;
+      background: rgba(255,255,255,0.14);
+      margin: -14px auto 18px;
+    }
+  }
+
+  /* ------------- Phone component ------------- */
+  .phone {
+    position: relative;
+    width: 320px; height: 650px;
+    border-radius: 46px;
+    background: linear-gradient(145deg, #2A2D34 0%, #16181D 100%);
+    padding: 9px;
+    box-shadow:
+      0 60px 120px -30px rgba(0,0,0,0.7),
+      0 25px 60px -20px rgba(0,0,0,0.55),
+      inset 0 0 0 1px rgba(255,255,255,0.08),
+      inset 0 2px 0 rgba(255,255,255,0.06);
+  }
+  .phone::before { /* side buttons */
+    content: ""; position: absolute; left: -2px; top: 130px; width: 3px; height: 56px; background: #1a1c21; border-radius: 2px 0 0 2px;
+  }
+  .phone::after {
+    content: ""; position: absolute; left: -2px; top: 200px; width: 3px; height: 80px; background: #1a1c21; border-radius: 2px 0 0 2px;
+  }
+  .phone .screen {
+    position: relative; width: 100%; height: 100%;
+    border-radius: 38px;
+    background: #0A0B0E;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .phone .notch {
+    position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    width: 104px; height: 28px; border-radius: 16px;
+    background: #000; z-index: 5;
+    display: flex; align-items: center; justify-content: flex-end; padding-right: 10px;
+  }
+  .phone .notch .cam { width: 8px; height: 8px; border-radius: 50%; background: #1a1a1a; box-shadow: inset 0 0 0 1px #0a0a0a; }
+
+  .phone .status-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px 28px 8px; font-size: 14px; font-weight: 600;
+    color: var(--text);
+  }
+  .phone .status-bar .icons { display: flex; gap: 5px; align-items: center; }
+  .phone .status-bar .icons svg { display: block; }
+
+  /* Generic chat header */
+  .chat-header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .chat-header .av {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(145deg, #E8A94C, #B87A28);
+    display: grid; place-items: center;
+    color: #1A1204; font-weight: 700; font-size: 13px; letter-spacing: -0.02em;
+  }
+  .chat-header .ident { flex: 1; }
+  .chat-header .name { font-size: 14px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+  .chat-header .presence { font-size: 11px; color: var(--text-3); }
+  .chat-header .back { color: var(--text-3); font-size: 13px; padding-right: 6px; }
+
+  /* Chat body (iMessage-style neutral) */
+  .chat-body {
+    flex: 1;
+    display: flex; flex-direction: column; gap: 6px;
+    padding: 16px 12px;
+    background: #0A0B0E;
+    overflow: hidden;
+  }
+  .chat-body .ts { text-align: center; font-size: 10.5px; color: var(--text-4); font-weight: 500; margin: 4px 0 8px; letter-spacing: 0.02em; }
+  .bubble { max-width: 78%; padding: 9px 14px; border-radius: 19px; font-size: 14px; line-height: 1.4; letter-spacing: -0.005em; }
+  .bubble.me {
+    align-self: flex-end;
+    background: #2B6CFA;
+    color: #fff;
+    border-bottom-right-radius: 6px;
+  }
+  .bubble.them {
+    align-self: flex-start;
+    background: #22252C;
+    color: var(--text);
+    border-bottom-left-radius: 6px;
+  }
+  .bubble .sig { display: block; font-size: 11px; color: rgba(255,255,255,0.55); font-weight: 500; margin-top: 3px; }
+  .bubble.them .check { color: var(--green); font-weight: 600; }
+
+  .chat-input {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 14px 18px;
+    border-top: 1px solid rgba(255,255,255,0.04);
+  }
+  .chat-input .field {
+    flex: 1; height: 34px; border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; padding: 0 14px;
+    font-size: 13px; color: var(--text-3);
+  }
+  .chat-input .circle { width: 30px; height: 30px; border-radius: 50%; background: #22252C; display: grid; place-items: center; color: var(--text-3); font-size: 13px; }
+
+  .phone .home-bar { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); width: 124px; height: 4px; border-radius: 3px; background: rgba(255,255,255,0.28); }
+
+  /* Floating notification card (hero) */
+  .noti-card {
+    position: absolute;
+    bottom: 60px; left: -70px;
+    z-index: 3;
+    width: 270px;
+    background: rgba(26,28,34,0.95);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border-2);
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 24px 50px -20px rgba(0,0,0,0.7);
+    display: flex; gap: 12px; align-items: flex-start;
+  }
+  .noti-card .ico {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: rgba(111,181,116,0.12);
+    display: grid; place-items: center;
+    flex-shrink: 0;
+    color: var(--green);
+  }
+  .noti-card .title { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 3px; }
+  .noti-card .meta { font-size: 11.5px; color: var(--text-3); }
+  .noti-card .amount { color: var(--green); font-weight: 600; }
+  .noti-card .tstamp { font-size: 10.5px; color: var(--text-4); font-family: 'JetBrains Mono', monospace; margin-top: 5px; }
+
+  .phone-stage {
+    position: relative;
+    display: flex; justify-content: center; align-items: center;
+    min-height: 680px;
+  }
+  .phone-stage .phone { transform: rotate(-3deg); transition: transform 600ms var(--ease); }
+  .phone-stage:hover .phone { transform: rotate(-1.5deg); }
+
+  /* floating stat pill top right of phone */
+  .stat-pill {
+    position: absolute;
+    top: -10px; right: -30px;
+    z-index: 3;
+    background: rgba(26,28,34,0.95);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border-2);
+    border-radius: 14px;
+    padding: 12px 14px;
+    box-shadow: 0 24px 50px -20px rgba(0,0,0,0.7);
+    display: flex; gap: 10px; align-items: center;
+  }
+  .stat-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .stat-pill .txt { font-size: 12px; color: var(--text-2); font-weight: 500; }
+  .stat-pill .txt b { color: var(--text); font-weight: 600; }
+
+  /* ------------- Founder section ------------- */
+  .founder {
+    background: var(--bg-1);
+    padding: 110px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .founder .inner { max-width: 720px; margin: 0 auto; text-align: center; }
+  .founder .avatar {
+    width: 78px; height: 78px; border-radius: 50%;
+    background: #F5F3EE;
+    color: #0C0D10; font-weight: 700; font-size: 26px;
+    display: grid; place-items: center;
+    margin: 0 auto 28px;
+    box-shadow: 0 0 0 1px rgba(232,169,76,0.35), 0 0 0 8px rgba(232,169,76,0.08);
+    letter-spacing: -0.02em;
+  }
+  .founder p {
+    font-size: 20px; line-height: 1.6; color: var(--text);
+    font-weight: 400;
+    letter-spacing: -0.012em;
+    margin-bottom: 28px;
+  }
+  .founder .sig { font-size: 13px; color: var(--text-3); font-weight: 500; letter-spacing: 0.02em; }
+  .founder .sig b { color: var(--text); font-weight: 600; letter-spacing: -0.005em; }
+
+  /* ------------- Generic card ------------- */
+  .card {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    transition: border-color 350ms var(--ease), transform 350ms var(--ease), background 350ms var(--ease);
+  }
+  .card:hover {
+    border-color: var(--amber-ring);
+    transform: translateY(-2px);
+  }
+  .card .ico-box {
+    width: 40px; height: 40px; border-radius: 11px;
+    background: var(--amber-soft);
+    color: var(--amber);
+    display: grid; place-items: center;
+    margin-bottom: 22px;
+  }
+  .card h3 { font-size: 18px; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 8px; color: var(--text); }
+  .card p { font-size: 14.5px; line-height: 1.55; color: var(--text-2); }
+
+  /* ------------- Pain section ------------- */
+  .pain { padding: 130px 0; }
+  .pain .layout { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 56px; align-items: center; }
+  .pain-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* Inbox mockup (phone style) */
+  .inbox-phone .inbox-list { flex: 1; overflow: hidden; background: #0A0B0E; }
+  .inbox-head { padding: 14px 18px 10px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: baseline; justify-content: space-between; }
+  .inbox-head .ttl { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+  .inbox-head .badge { background: #E54B4B; color: #fff; font-size: 11px; font-weight: 700; border-radius: 10px; padding: 1px 8px; }
+  .inbox-row { display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; padding: 12px 18px; border-bottom: 1px solid rgba(255,255,255,0.04); align-items: flex-start; }
+  .inbox-row .dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 6px; }
+  .inbox-row .dot.unread { background: #2B6CFA; }
+  .inbox-row .dot.overdue { background: #E54B4B; }
+  .inbox-row .dot.empty { background: transparent; }
+  .inbox-row .from { font-size: 13.5px; font-weight: 600; color: var(--text); letter-spacing: -0.005em; line-height: 1.3; }
+  .inbox-row .subj { font-size: 12.5px; color: var(--text-2); line-height: 1.35; margin-top: 2px; }
+  .inbox-row .preview { font-size: 11.5px; color: var(--text-3); line-height: 1.4; margin-top: 2px; }
+  .inbox-row .when { font-size: 11px; color: var(--text-3); white-space: nowrap; }
+  .inbox-row.overdue .subj { color: #E57E78; }
+  .inbox-row .tag { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; background: rgba(229,75,75,0.12); color: #E57E78; letter-spacing: 0.03em; text-transform: uppercase; margin-right: 6px; }
+
+  /* ------------- Video demo section ------------- */
+  .video-sec { background: var(--bg-1); padding: 130px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .video-sec .sec-head { text-align: center; margin: 0 auto 48px; align-items: center; }
+  .video-sec .sec-head .lede { text-align: center; margin: 0 auto; }
+  .video-frame {
+    position: relative;
+    max-width: 1080px; margin: 0 auto;
+    aspect-ratio: 16 / 9;
+    background: #09090B;
+    border: 1px solid var(--border-2);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow:
+      0 40px 100px -40px rgba(0,0,0,0.9),
+      0 0 0 1px rgba(232,169,76,0.08),
+      0 0 60px -10px rgba(232,169,76,0.08);
+  }
+  .video-frame .thumb {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 45%, rgba(232,169,76,0.10), transparent 70%),
+      linear-gradient(180deg, #0F1014 0%, #16181D 100%);
+  }
+  .video-frame .tb { /* pretend dashboard thumb contents */
+    position: absolute; inset: 32px;
+    display: grid; grid-template-columns: 0.35fr 0.65fr; gap: 20px;
+    border: 1px solid var(--border); border-radius: 12px;
+    background: rgba(10,11,14,0.7);
+    padding: 24px;
+    opacity: 0.55;
+  }
+  .video-frame .tb .side { display: flex; flex-direction: column; gap: 10px; }
+  .video-frame .tb .side .line { height: 9px; border-radius: 3px; background: rgba(255,255,255,0.08); }
+  .video-frame .tb .side .line.s { width: 60%; }
+  .video-frame .tb .side .line.m { width: 80%; }
+  .video-frame .tb .main { display: flex; flex-direction: column; gap: 12px; }
+  .video-frame .tb .row { display: flex; align-items: center; gap: 14px; padding: 10px 12px; background: rgba(255,255,255,0.03); border-radius: 8px; }
+  .video-frame .tb .row .sq { width: 20px; height: 20px; border-radius: 6px; background: var(--amber-soft); }
+  .video-frame .tb .row .t { flex: 1; height: 8px; background: rgba(255,255,255,0.08); border-radius: 3px; }
+  .video-frame .play {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: 96px; height: 96px; border-radius: 50%;
+    background: rgba(232,169,76,0.95);
+    display: grid; place-items: center;
+    box-shadow: 0 20px 60px -10px rgba(232,169,76,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+    transition: transform 400ms var(--ease), box-shadow 400ms var(--ease);
+    cursor: pointer;
+  }
+  .video-frame .play:hover { transform: translate(-50%, -50%) scale(1.06); box-shadow: 0 24px 70px -10px rgba(232,169,76,0.6), inset 0 1px 0 rgba(255,255,255,0.25); }
+  .video-frame .play svg { width: 30px; height: 30px; color: #1A1204; margin-left: 4px; }
+  .video-frame .caption-row {
+    position: absolute; left: 24px; right: 24px; bottom: 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-3);
+  }
+  .video-frame .caption-row .live { display: flex; align-items: center; gap: 6px; }
+  .video-frame .caption-row .live .d { width: 6px; height: 6px; border-radius: 50%; background: #E54B4B; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .video-sub { text-align: center; color: var(--text-3); font-size: 14px; margin-top: 24px; max-width: 640px; margin-left: auto; margin-right: auto; line-height: 1.6; }
+
+  /* ------------- Ownership section ------------- */
+  .ownership { padding: 140px 0; }
+  .ownership .top { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 64px; align-items: center; margin-bottom: 72px; }
+  .ownership h2 { font-size: clamp(44px, 5.2vw, 72px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.0; }
+  .ownership h2 em { font-style: normal; color: var(--amber); }
+  .ownership .callout { margin-top: 24px; color: var(--text-2); font-size: 17px; line-height: 1.6; }
+  .ownership .callout b { color: var(--text); font-weight: 500; }
+  .ownership .vs { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-3); margin-top: 18px; letter-spacing: 0.02em; }
+  .ownership .vs s { color: var(--text-4); }
+
+  .own-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  /* Server panel */
+  .server-panel {
+    background: #0B0C10;
+    border: 1px solid var(--border-2);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 30px 70px -30px rgba(0,0,0,0.7);
+  }
+  .server-panel .tlbar {
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 14px;
+    background: #111216;
+    border-bottom: 1px solid var(--border);
+  }
+  .server-panel .tlbar .tl { width: 10px; height: 10px; border-radius: 50%; background: #2b2e36; }
+  .server-panel .tlbar .addr { flex: 1; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-3); }
+  .server-panel .body { padding: 22px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.75; }
+  .server-panel .body .row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px dashed rgba(255,255,255,0.04); }
+  .server-panel .body .row:last-child { border-bottom: 0; }
+  .server-panel .body .k { color: var(--text-3); }
+  .server-panel .body .v { color: var(--text); }
+  .server-panel .body .v.amber { color: var(--amber); }
+  .server-panel .body .v.green { color: var(--green); display: inline-flex; align-items: center; gap: 8px; }
+  .server-panel .body .v.green::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .server-panel .status-bar-ext {
+    display: flex; justify-content: space-between;
+    padding: 12px 22px; background: #0A0B0E;
+    border-top: 1px solid var(--border);
+    font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-3);
+  }
+  .server-panel .status-bar-ext b { color: var(--green); font-weight: 500; }
+
+  /* ------------- Smart Money ------------- */
+  .smart-money { padding: 140px 0; position: relative; overflow: hidden; }
+  .smart-money::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 900px 500px at 50% 30%, rgba(232,169,76,0.045), transparent 70%);
+  }
+  .smart-money .wrap { position: relative; }
+  .smart-money .sec-head { max-width: 760px; margin-bottom: 28px; }
+  .smart-money .observation {
+    font-size: 19px; line-height: 1.55; color: var(--text-2);
+    font-style: italic; max-width: 720px;
+    padding-left: 22px; border-left: 2px solid var(--amber-ring);
+    margin-bottom: 72px; letter-spacing: -0.005em;
+    font-weight: 400;
+  }
+  .smart-money .observation b { color: var(--text); font-weight: 500; font-style: normal; }
+  .beats { display: grid; grid-template-columns: 1fr; gap: 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .beat { display: grid; grid-template-columns: 0.9fr 1.4fr; gap: 64px; padding: 44px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+  .beat:last-child { border-bottom: 0; }
+  .beat .lead { display: flex; flex-direction: column; gap: 10px; }
+  .beat .num {
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--text-3); letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500;
+  }
+  .beat h3 {
+    font-size: 26px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--text);
+  }
+  .beat p { font-size: 16px; line-height: 1.65; color: var(--text-2); max-width: 60ch; }
+  .beat p b { color: var(--text); font-weight: 500; }
+  .beat .bignum {
+    font-size: 88px; font-weight: 800; letter-spacing: -0.04em; line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+  }
+  .beat .bignum .a { color: var(--amber); }
+  .beat .bignum .b { color: var(--text-4); }
+  .beat .bignum .slash { color: var(--text-4); margin: 0 6px; font-weight: 400; }
+  .beat .bignum-cap { font-size: 12px; color: var(--text-3); font-family: 'JetBrains Mono', monospace; margin-top: 12px; letter-spacing: 0.04em; text-transform: uppercase; }
+  .smart-money .closer {
+    margin-top: 64px; text-align: center;
+    font-size: clamp(24px, 2.6vw, 34px);
+    font-weight: 600; letter-spacing: -0.02em; line-height: 1.25;
+    color: var(--text); max-width: 860px; margin-left: auto; margin-right: auto;
+  }
+  .smart-money .closer em { font-style: normal; color: var(--amber); font-weight: 700; }
+  .smart-money .sources {
+    margin-top: 44px; text-align: center;
+    font-family: 'JetBrains Mono', monospace; font-size: 11px;
+    color: var(--text-4); letter-spacing: 0.02em;
+  }
+  @media (max-width: 880px) {
+    .beat { grid-template-columns: 1fr; gap: 18px; padding: 36px 0; }
+    .beat .bignum { font-size: 64px; }
+  }
+
+  /* ------------- Fit check ------------- */
+  .fit { background: var(--bg-1); padding: 130px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .fit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 48px; }
+  .fit-card { padding: 36px; }
+  .fit-card h3 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 24px; }
+  .fit-card ul { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .fit-card li { display: flex; gap: 14px; font-size: 15.5px; line-height: 1.5; color: var(--text); align-items: flex-start; }
+  .fit-card li .ico { flex-shrink: 0; margin-top: 2px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+  .fit-yes li .ico { background: var(--amber-soft); color: var(--amber); }
+  .fit-no li .ico { background: rgba(229,126,120,0.12); color: var(--red-soft); }
+  .fit-no li { color: var(--text-2); }
+
+  /* ------------- Platforms ------------- */
+  .platforms { padding: 140px 0; overflow: hidden; }
+  .plat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 60px; }
+  .plat-item { display: flex; flex-direction: column; align-items: center; }
+  .plat-item .phone-wrap { transform-origin: center; }
+  .plat-item:nth-child(1) .phone-wrap { transform: rotate(-4deg) translateY(10px); }
+  .plat-item:nth-child(2) .phone-wrap { transform: rotate(0deg) translateY(-10px); z-index: 2; }
+  .plat-item:nth-child(3) .phone-wrap { transform: rotate(4deg) translateY(10px); }
+  .plat-item .phone { transform: scale(0.85); transform-origin: top center; }
+  .plat-cap { text-align: center; margin-top: -60px; }
+  .plat-cap .name { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); margin-bottom: 6px; }
+  .plat-cap .desc { font-size: 13px; color: var(--text-3); line-height: 1.5; max-width: 260px; margin: 0 auto; }
+
+  /* Platform-specific chat styles */
+  .phone.plat-secure .screen { background: #17212B; }
+  .phone.plat-secure .chat-header { background: #212D3B; border-bottom: 0; }
+  .phone.plat-secure .status-bar { background: #212D3B; }
+  .phone.plat-secure .chat-body { background: #17212B; }
+  .phone.plat-secure .chat-body::before {
+    content: ""; position: absolute; inset: 0; opacity: 0.05;
+    background-image: radial-gradient(circle, #fff 1px, transparent 1px);
+    background-size: 14px 14px; pointer-events: none;
+  }
+  .phone.plat-secure .bubble.me { background: #2B5278; color: #fff; border-bottom-right-radius: 12px; }
+  .phone.plat-secure .bubble.them { background: #182533; color: #E6ECF0; border-bottom-left-radius: 12px; }
+  .phone.plat-secure .bubble .sig { color: rgba(255,255,255,0.5); }
+  .phone.plat-secure .chat-input { background: #17212B; border-top-color: rgba(255,255,255,0.05); }
+  .phone.plat-secure .chat-input .field { background: #242F3D; border-color: transparent; }
+  .phone.plat-secure .chat-header .av { background: linear-gradient(145deg, #5EADD8, #2B5278); color: #fff; }
+
+  .phone.plat-green .screen { background: #0B141A; }
+  .phone.plat-green .status-bar { background: #075E54; color: #fff; }
+  .phone.plat-green .chat-header { background: #075E54; color: #fff; border-bottom: 0; }
+  .phone.plat-green .chat-header .name, .phone.plat-green .chat-header .presence { color: #fff; }
+  .phone.plat-green .chat-header .av { background: #25D366; color: #fff; }
+  .phone.plat-green .chat-body { background: #0B141A; }
+  .phone.plat-green .bubble.me { background: #005C4B; color: #E9EDEF; border-bottom-right-radius: 6px; }
+  .phone.plat-green .bubble.them { background: #202C33; color: #E9EDEF; border-bottom-left-radius: 6px; }
+  .phone.plat-green .chat-input { background: #1F2C34; border-top-color: rgba(255,255,255,0.05); }
+  .phone.plat-green .chat-input .field { background: #2A3942; border-color: transparent; color: rgba(255,255,255,0.5); }
+
+  .phone.plat-blue .screen { background: #000; }
+  .phone.plat-blue .status-bar { background: #1C1C1E; color: #fff; }
+  .phone.plat-blue .chat-header { background: #1C1C1E; border-bottom: 1px solid rgba(255,255,255,0.06); flex-direction: column; align-items: center; padding: 6px 0 14px; gap: 4px; }
+  .phone.plat-blue .chat-header .av { width: 44px; height: 44px; margin: 0 auto; background: linear-gradient(145deg,#E8A94C,#C98A2E); color: #1A1204; }
+  .phone.plat-blue .chat-header .ident { text-align: center; flex: 0; }
+  .phone.plat-blue .chat-header .name { font-size: 12px; font-weight: 600; }
+  .phone.plat-blue .chat-header .presence { font-size: 10px; }
+  .phone.plat-blue .chat-body { background: #000; }
+  .phone.plat-blue .bubble.me { background: #2B6CFA; }
+  .phone.plat-blue .bubble.them { background: #26262A; color: #fff; }
+  .phone.plat-blue .chat-input { background: #000; border-top-color: rgba(255,255,255,0.06); }
+  .phone.plat-blue .chat-input .field { background: transparent; border-color: rgba(255,255,255,0.2); color: var(--text-3); }
+
+  /* ------------- Example builds ------------- */
+  .builds { padding: 140px 0; }
+  .builds-layout { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 48px; align-items: flex-start; margin-top: 52px; }
+  .accordion { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
+  .acc-item { border-bottom: 1px solid var(--border); }
+  .acc-head { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 22px 0; text-align: left; transition: color 200ms var(--ease); }
+  .acc-head:hover { color: var(--amber); }
+  .acc-head .lbl { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .acc-head .num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-3); margin-right: 14px; }
+  .acc-head .chev { color: var(--text-3); transition: transform 300ms var(--ease), color 300ms var(--ease); }
+  .acc-item.open .acc-head .chev { transform: rotate(90deg); color: var(--amber); }
+  .acc-body { max-height: 0; overflow: hidden; transition: max-height 400ms var(--ease); }
+  .acc-item.open .acc-body { max-height: 260px; }
+  .acc-body ul { list-style: none; padding: 0 0 22px 32px; display: flex; flex-direction: column; gap: 10px; }
+  .acc-body li { font-size: 14px; color: var(--text-2); line-height: 1.5; position: relative; padding-left: 14px; }
+  .acc-body li::before { content: "—"; position: absolute; left: 0; color: var(--amber); }
+
+  /* Activity dashboard mockup */
+  .activity {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 30px 70px -30px rgba(0,0,0,0.6);
+  }
+  .activity .act-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--border);
+  }
+  .activity .act-head .ttl { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .activity .act-head .meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-3); display: flex; gap: 10px; align-items: center; }
+  .activity .act-head .meta .d { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .act-filters { display: flex; gap: 6px; padding: 12px 22px; border-bottom: 1px solid var(--border); }
+  .act-filters .chip { font-size: 11.5px; padding: 5px 10px; border-radius: 999px; color: var(--text-3); font-weight: 500; letter-spacing: 0.01em; }
+  .act-filters .chip.on { background: rgba(255,255,255,0.05); color: var(--text); }
+  .act-list { padding: 8px 0; }
+  .act-row { display: grid; grid-template-columns: auto 1fr auto auto; gap: 14px; padding: 14px 22px; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.03); }
+  .act-row:last-child { border-bottom: 0; }
+  .act-row .check { width: 22px; height: 22px; border-radius: 50%; background: rgba(111,181,116,0.14); color: var(--green); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+  .act-row .desc .t { font-size: 13.5px; font-weight: 500; color: var(--text); letter-spacing: -0.005em; }
+  .act-row .desc .s { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
+  .act-row .amt { font-size: 13px; color: var(--amber); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .act-row .amt.neutral { color: var(--text-3); font-weight: 500; }
+  .act-row .ago { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-3); }
+  .act-foot {
+    padding: 12px 22px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--text-3);
+  }
+  .act-foot b { color: var(--text); font-weight: 600; }
+
+  /* ------------- Daily workflow ------------- */
+  .workflow { background: var(--bg-1); padding: 130px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .wf-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 56px; }
+  .wf-card { padding: 24px; display: flex; flex-direction: column; }
+  .wf-card .wf-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: var(--amber); text-transform: uppercase; margin-bottom: 8px; }
+  .wf-card h3 { font-size: 19px; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 18px; }
+  .mini-chat {
+    background: #0B0C10; border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .mini-chat .b { font-size: 13px; line-height: 1.35; padding: 7px 12px; border-radius: 14px; max-width: 86%; letter-spacing: -0.003em; }
+  .mini-chat .b.me { align-self: flex-end; background: #2B6CFA; color: #fff; border-bottom-right-radius: 5px; }
+  .mini-chat .b.them { align-self: flex-start; background: #22252C; color: var(--text); border-bottom-left-radius: 5px; }
+  .mini-chat .b .ck { color: var(--green); font-weight: 600; }
+  .mini-chat .ts { text-align: center; font-size: 9.5px; color: var(--text-4); margin-top: 4px; letter-spacing: 0.02em; }
+
+  /* ------------- Build process timeline ------------- */
+  .build-process { padding: 140px 0; }
+  .bp-row { display: grid; grid-template-columns: 1fr 40px 1fr 40px 1fr; gap: 0; align-items: stretch; margin-top: 56px; }
+  .bp-step { background: var(--bg-2); border: 1px solid var(--border); border-radius: 18px; padding: 32px; transition: border-color 300ms var(--ease), transform 300ms var(--ease); }
+  .bp-step:hover { border-color: var(--amber-ring); transform: translateY(-2px); }
+  .bp-step .num { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--amber); margin-bottom: 18px; letter-spacing: 0.02em; }
+  .bp-step h3 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 10px; }
+  .bp-step p { font-size: 14px; color: var(--text-2); line-height: 1.55; margin-bottom: 16px; }
+  .bp-step .dur { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-3); letter-spacing: 0.04em; text-transform: uppercase; }
+  .bp-conn { display: flex; align-items: center; justify-content: center; }
+  .bp-conn::before { content: ""; height: 1px; width: 100%; background: linear-gradient(90deg, transparent, rgba(232,169,76,0.35), transparent); }
+
+  /* ------------- Why Harri ------------- */
+  .why { background: var(--bg-1); padding: 130px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .why-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 52px; }
+
+  /* ------------- Pricing ------------- */
+  .pricing { padding: 140px 0; }
+  .pricing .sec-head { text-align: center; margin: 0 auto 56px; align-items: center; }
+  .pricing .sec-head .lede { text-align: center; margin: 0 auto; }
+  .price-card {
+    max-width: 620px; margin: 0 auto;
+    background: var(--bg-2);
+    border: 1px solid var(--border-2);
+    border-radius: 24px;
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 40px 100px -40px rgba(0,0,0,0.7), 0 0 80px -20px rgba(232,169,76,0.08);
+  }
+  .price-card .ribbon {
+    background: #0A0B0E;
+    border-bottom: 1px solid var(--border);
+    color: var(--amber);
+    padding: 12px 40px; text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .price-card .body { padding: 40px; }
+  .price-card .kicker { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.1em; color: var(--text-3); text-transform: uppercase; font-weight: 500; margin-bottom: 12px; }
+  .price-card .fee-block { margin-bottom: 28px; }
+  .price-card .fee-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+  .price-card .fee-row .amt { font-size: 52px; font-weight: 800; letter-spacing: -0.035em; color: var(--amber); line-height: 1; font-variant-numeric: tabular-nums; }
+  .price-card .fee-row .lbl { font-size: 14px; color: var(--text-3); font-weight: 500; }
+  .price-card .fee-block p { font-size: 14.5px; color: var(--text-2); line-height: 1.55; }
+  .price-card .divider { height: 1px; background: var(--border); margin: 8px 0 28px; }
+  .plan-card {
+    position: relative;
+    border: 1.5px solid var(--amber-ring);
+    background: rgba(232,169,76,0.04);
+    border-radius: 14px;
+    padding: 26px 24px 24px;
+    margin-bottom: 20px;
+  }
+  .plan-card .rec-tag {
+    position: absolute; top: -10px; left: 22px;
+    background: var(--amber); color: #1A1204;
+    padding: 4px 12px; border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .plan-card .mo-row { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 14px; }
+  .plan-card .mo-row .amt { font-size: 34px; font-weight: 800; color: var(--text); letter-spacing: -0.025em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .plan-card .mo-row .lbl { font-size: 14px; color: var(--text-3); }
+  .plan-card .desc { font-size: 14px; color: var(--text-2); line-height: 1.55; margin-bottom: 18px; }
+  .plan-card ul { list-style: none; display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; }
+  .plan-card li { display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: var(--text); line-height: 1.5; }
+  .plan-card li .chk { flex-shrink: 0; margin-top: 3px; color: var(--green); }
+  .self-managed {
+    padding: 18px 22px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 28px;
+  }
+  .self-managed .head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .self-managed .head b { font-size: 14px; font-weight: 700; color: var(--text); letter-spacing: -0.005em; }
+  .self-managed .head span { font-size: 13px; color: var(--text-3); }
+  .self-managed p { font-size: 13px; color: var(--text-2); line-height: 1.55; }
+  .whatbox {
+    background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px 22px; margin-bottom: 24px;
+  }
+  .whatbox p { font-size: 14px; color: var(--text-2); line-height: 1.6; margin-bottom: 14px; }
+  .whatbox .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; font-size: 13px; color: var(--text-2); }
+  .multi-note {
+    font-size: 13px; color: var(--text-3); line-height: 1.55; margin-bottom: 24px;
+    padding: 14px 16px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 10px;
+  }
+  .multi-note b { color: var(--text); font-weight: 600; }
+  .price-card .btn-primary { width: 100%; justify-content: center; padding: 16px; font-size: 15px; }
+  .price-card .fine { text-align: center; margin-top: 14px; font-size: 12px; color: var(--text-3); }
+  .price-card .lock-line {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--amber);
+    letter-spacing: 0.03em;
+    margin-bottom: 22px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--amber-soft);
+    display: inline-block;
+  }
+  .price-card .lock-line b { font-weight: 600; color: var(--amber); }
+  @media (max-width: 520px) { .whatbox .grid2 { grid-template-columns: 1fr; } }
+
+  /* Enterprise tier */
+  .enterprise-card {
+    max-width: 620px; margin: 28px auto 0;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px 28px;
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 32px; align-items: center;
+    transition: border-color 300ms var(--ease);
+  }
+  .enterprise-card:hover { border-color: var(--border-2); }
+  .enterprise-card .left { display: flex; flex-direction: column; gap: 10px; }
+  .enterprise-card .eyebrow { margin-bottom: 2px; }
+  .enterprise-card h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.015em; color: var(--text); }
+  .enterprise-card p { font-size: 14px; line-height: 1.6; color: var(--text-2); max-width: 52ch; }
+  .enterprise-card .pricing-note {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--text-3);
+    letter-spacing: 0.04em; margin-top: 4px;
+  }
+  .enterprise-card .right { display: flex; align-items: center; }
+  .enterprise-card .ent-cta {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 18px; border-radius: 10px;
+    border: 1px solid var(--border-2); color: var(--text);
+    font-size: 14px; font-weight: 500; letter-spacing: -0.005em;
+    transition: border-color 200ms var(--ease), background 200ms var(--ease);
+  }
+  .enterprise-card .ent-cta:hover { border-color: var(--amber-ring); background: var(--amber-soft); color: var(--amber); }
+  .enterprise-card .ent-cta .arr { transition: transform 200ms var(--ease); }
+  .enterprise-card .ent-cta:hover .arr { transform: translateX(3px); }
+  @media (max-width: 640px) {
+    .enterprise-card { grid-template-columns: 1fr; gap: 18px; }
+  }
+
+  .price-compare { max-width: 960px; margin: 72px auto 0; }
+  .price-compare h4 { text-align: center; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); margin-bottom: 6px; }
+  .price-compare .sub { text-align: center; font-size: 13px; color: var(--text-3); margin-bottom: 28px; }
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .compare-table th, .compare-table td {
+    padding: 16px 20px;
+    font-size: 14px;
+    text-align: right;
+    border-bottom: 1px solid var(--border);
+    font-variant-numeric: tabular-nums;
+  }
+  .compare-table th:first-child, .compare-table td:first-child { text-align: left; }
+  .compare-table thead th {
+    font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+    font-weight: 500; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    padding: 14px 20px;
+  }
+  .compare-table tbody tr:last-child td { border-bottom: 0; }
+  .compare-table tbody td { color: var(--text-2); font-weight: 400; }
+  .compare-table tbody td:first-child { color: var(--text); font-weight: 500; }
+  .compare-table tr.harri td { color: var(--text); }
+  .compare-table tr.harri td:first-child { box-shadow: inset 3px 0 0 var(--amber); }
+  .compare-table tr.harri td.total { color: var(--amber); font-weight: 700; }
+  .compare-table td.total { font-weight: 600; color: var(--text); }
+
+  /* ------------- FAQ ------------- */
+  .faq { background: var(--bg-1); padding: 130px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .faq-groups { display: grid; grid-template-columns: 1fr; gap: 48px; max-width: 860px; margin: 56px auto 0; }
+  .faq-group .g-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 14px;
+  }
+  .faq-item { border-top: 1px solid var(--border); }
+  .faq-group:last-child .faq-item:last-child { border-bottom: 1px solid var(--border); }
+  .faq-q { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 22px 0; text-align: left; transition: color 200ms var(--ease); }
+  .faq-q .t { font-size: 16.5px; font-weight: 500; letter-spacing: -0.01em; color: var(--text); }
+  .faq-q .chev { color: var(--amber); transition: transform 300ms var(--ease); flex-shrink: 0; }
+  .faq-item.open .faq-q .chev { transform: rotate(180deg); }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height 400ms var(--ease); }
+  .faq-a p { padding: 0 0 22px; color: var(--text-2); font-size: 15px; line-height: 1.65; max-width: 720px; }
+  .faq-item.open .faq-a { max-height: 260px; }
+
+  /* ------------- Booking ------------- */
+  .book { padding: 140px 0 130px; }
+  .book .sec-head { text-align: center; margin: 0 auto 48px; align-items: center; }
+  .book .sec-head .lede { text-align: center; margin: 0 auto; }
+  .book-form {
+    max-width: 600px; margin: 0 auto;
+    background: var(--bg-2);
+    border: 1px solid var(--border-2);
+    border-radius: 24px;
+    padding: 44px;
+    box-shadow: 0 40px 100px -40px rgba(0,0,0,0.7);
+  }
+  .book-form .field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+  .book-form label { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.08em; color: var(--text-3); text-transform: uppercase; font-weight: 500; }
+  .book-form input, .book-form select {
+    background: #0C0D10;
+    border: 1px solid var(--border-2);
+    color: var(--text);
+    padding: 14px 16px;
+    border-radius: 11px;
+    font-family: inherit;
+    font-size: 15px;
+    letter-spacing: -0.005em;
+    outline: none;
+    transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease);
+  }
+  .book-form input:focus, .book-form select:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px rgba(232,169,76,0.18);
+  }
+  .book-form input::placeholder { color: var(--text-4); }
+  .book-form .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .book-form .submit { width: 100%; justify-content: center; padding: 16px; font-size: 15px; margin-top: 10px; }
+  .book-form .fine { text-align: center; font-size: 12px; color: var(--text-4); margin-top: 18px; }
+
+  /* ------------- Footer ------------- */
+  footer.foot {
+    padding: 36px 0; border-top: 1px solid var(--border);
+    background: var(--bg-0);
+  }
+  footer.foot .inner { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-4); font-weight: 400; letter-spacing: 0.005em; }
+  footer.foot .brand { display: flex; align-items: center; gap: 10px; color: var(--text-3); }
+  footer.foot .brand .mark {
+    width: 18px; height: 18px; border-radius: 5px;
+    background: linear-gradient(145deg, #E8A94C 0%, #C98A2E 100%);
+    display: grid; place-items: center;
+    color: #1A1204; font-weight: 800; font-size: 10px;
+  }
+
+  /* ------------- Reveal (no-op; content always visible) ------------- */
+  .reveal { opacity: 1; transform: none; }
+
+  /* ------------- Nav right (desktop baseline) ------------- */
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  .hamburger {
+    display: none;
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: transparent;
+    align-items: center; justify-content: center;
+    flex-direction: column; gap: 4px;
+    cursor: pointer;
+  }
+  .hamburger .hbar {
+    display: block; width: 20px; height: 1.75px; background: var(--text);
+    border-radius: 2px; transition: transform 220ms var(--ease), opacity 180ms var(--ease);
+  }
+  .hamburger.is-open .hbar:nth-child(1) { transform: translateY(5.75px) rotate(45deg); }
+  .hamburger.is-open .hbar:nth-child(2) { opacity: 0; }
+  .hamburger.is-open .hbar:nth-child(3) { transform: translateY(-5.75px) rotate(-45deg); }
+
+  /* ------------- Mobile menu overlay ------------- */
+  .mobile-menu {
+    position: fixed; inset: 0; z-index: 200;
+    background: #0A0B0E;
+    display: flex; flex-direction: column;
+    opacity: 0; transform: scale(0.98);
+    pointer-events: none;
+    transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1), transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .mobile-menu.is-open { opacity: 1; transform: scale(1); pointer-events: auto; }
+  .mobile-menu .mm-top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px;
+    height: 68px;
+    border-bottom: 1px solid var(--border);
+  }
+  .mobile-menu .mm-body {
+    flex: 1; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 48px 28px 40px;
+    overflow-y: auto;
+  }
+  .mobile-menu .mm-links { display: flex; flex-direction: column; gap: 4px; }
+  .mobile-menu .mm-links a {
+    font-size: 30px; font-weight: 700; letter-spacing: -0.025em;
+    color: var(--text); padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .mobile-menu .mm-links a:hover { color: var(--amber); }
+  .mobile-menu .mm-foot { margin-top: 40px; display: flex; flex-direction: column; gap: 18px; }
+  .mobile-menu .mm-contact { font-size: 13px; color: var(--text-3); line-height: 1.55; }
+  .mobile-menu .mm-contact a { color: var(--text); text-decoration: underline; text-decoration-color: var(--amber-ring); }
+  .mobile-menu .mm-cta { width: 100%; justify-content: center; padding: 18px; font-size: 16px; }
+  body.menu-open { overflow: hidden; }
+
+  /* ======================================================== */
+  /* RESPONSIVE SYSTEM                                          */
+  /* ======================================================== */
+
+  /* Tablet landscape / small laptop (769 – 1024) */
+  @media (max-width: 1024px) {
+    .hero .grid, .pain .layout, .ownership .top, .builds-layout { grid-template-columns: 1fr; gap: 40px; }
+    .pain-grid, .fit-grid, .wf-grid, .why-grid, .plat-row { grid-template-columns: 1fr 1fr; }
+    .own-cards { grid-template-columns: 1fr 1fr; }
+    .bp-row { grid-template-columns: 1fr; }
+    .bp-conn { display: none; }
+    .phone-stage { min-height: auto; padding: 40px 0; }
+    .noti-card { left: -10px; }
+    .stat-pill { right: -10px; }
+    .why-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* Phone / small tablet (≤ 768) */
+  @media (max-width: 768px) {
+    /* Nav */
+    nav.top .links { display: none; }
+    .hamburger { display: inline-flex; }
+    nav.top .cta { padding: 9px 14px; font-size: 13px; }
+
+    /* Wrap padding */
+    .wrap { padding: 0 22px; }
+
+    /* Section vertical padding — trim from ~130px to ~72px */
+    .pain, .video-sec, .ownership, .smart-money, .fit, .platforms,
+    .builds, .workflow, .build-process, .why, .pricing, .faq, .book {
+      padding: 72px 0;
+    }
+    .founder { padding: 72px 0; }
+
+    /* Grids stack */
+    .pain-grid, .fit-grid, .wf-grid, .why-grid, .plat-row { grid-template-columns: 1fr; }
+    .own-cards { grid-template-columns: 1fr 1fr; }
+    .builds-layout { grid-template-columns: 1fr; }
+    .beat { grid-template-columns: 1fr; gap: 16px; padding: 36px 0; }
+    .beat .bignum { font-size: 64px; }
+
+    /* Hero specifics */
+    .hero { padding-top: 90px; }
+    .hero h1 { font-size: clamp(36px, 9vw, 52px); line-height: 1.05; }
+    .hero .sub { font-size: 16px; max-width: 100%; }
+    .hero .trust { flex-direction: column; align-items: flex-start; gap: 10px; font-size: 13px; }
+    .hero .trust .sep { display: none; }
+    .phone { max-height: 70vh; }
+    .phone-stage { padding: 20px 0; }
+
+    /* Video scaling */
+    .video-frame { border-radius: 18px; }
+    .video-frame .play { width: 72px; height: 72px; }
+    .video-frame .play svg { width: 22px; height: 22px; }
+    .video-frame .caption-row { left: 14px; right: 14px; bottom: 12px; font-size: 10px; }
+    .video-frame .tb { inset: 20px; gap: 12px; }
+
+    /* Founder */
+    .founder .inner { max-width: 560px; padding: 0 4px; }
+    .founder p { font-size: 17px; line-height: 1.55; }
+
+    /* Pricing card */
+    .price-card { max-width: 100%; }
+    .price-card .body { padding: 28px 22px; }
+    .price-card .ribbon { font-size: 10.5px; padding: 11px 16px; letter-spacing: 0.08em; }
+    .price-card .fee-row .amt { font-size: 44px; }
+    .price-card .lock-line { font-size: 10.5px; padding: 7px 10px; }
+    .whatbox .grid2 { grid-template-columns: 1fr; }
+
+    /* Enterprise card */
+    .enterprise-card { grid-template-columns: 1fr; gap: 18px; padding: 22px; }
+
+    /* Comparison table — horizontal scroll */
+    .price-compare { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
+    .price-compare::after {
+      content: "←  scroll  →"; display: block; text-align: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text-4);
+      letter-spacing: 0.1em; margin-top: 8px; text-transform: uppercase;
+    }
+    .compare-table { min-width: 620px; }
+    .compare-table th, .compare-table td { padding: 12px 14px; font-size: 13px; white-space: nowrap; }
+
+    /* Platforms phones */
+    .plat-row { gap: 60px; }
+    .plat-item .phone { transform: scale(1); }
+    .plat-cap { margin-top: 16px; }
+
+    /* Accordion + FAQ tap targets */
+    .acc-head { padding: 18px 0; min-height: 56px; }
+    .faq-q { padding: 18px 0; gap: 14px; min-height: 56px; }
+    .faq-q .t { font-size: 15.5px; }
+
+    /* Booking form — 16px inputs to prevent iOS zoom */
+    .book-form { padding: 24px 20px; border-radius: 18px; }
+    .book-form input, .book-form select {
+      font-size: 16px; padding: 14px 14px; min-height: 48px;
+    }
+    .book-form .row2 { grid-template-columns: 1fr; gap: 0; }
+    .book-form .submit { padding: 18px; font-size: 16px; min-height: 54px; }
+
+    /* CTAs stay tappable */
+    .btn { padding: 14px 18px; min-height: 48px; font-size: 15px; }
+
+    /* Smart Money closer */
+    .smart-money .closer { font-size: clamp(20px, 5.2vw, 28px); margin-top: 48px; }
+    .smart-money .observation { font-size: 17px; margin-bottom: 48px; }
+
+    /* Section headings shrink a touch */
+    .section-title { font-size: clamp(28px, 7vw, 38px); }
+
+    /* Footer wrap */
+    footer .wrap { flex-direction: column; gap: 18px; align-items: flex-start; text-align: left; }
+  }
+
+  /* Small phone (≤ 480) */
+  @media (max-width: 480px) {
+    .wrap { padding: 0 20px; }
+    .own-cards { grid-template-columns: 1fr; }
+    .why-grid { grid-template-columns: 1fr; }
+
+    .hero h1 { font-size: clamp(32px, 10vw, 44px); letter-spacing: -0.02em; }
+    .hero .ctas { flex-direction: column; align-items: stretch; gap: 10px; }
+    .hero .ctas .btn { width: 100%; justify-content: center; }
+
+    /* Hide the loudest floating chrome on the phone mockup — they clip */
+    .noti-card { display: none; }
+    .stat-pill { display: none; }
+
+    /* Founder avatar */
+    .founder .avatar { width: 64px; height: 64px; font-size: 22px; }
+
+    /* Pricing */
+    .price-card .body { padding: 24px 18px; }
+    .price-card .fee-row .amt { font-size: 38px; }
+
+    /* Mobile menu links sized down a touch */
+    .mobile-menu .mm-links a { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="top" id="nav">
+  <div class="wrap inner">
+    <a class="brand" href="#">
+      <span class="mark">H</span>
+      <span>Harri</span>
+    </a>
+    <div class="links">
+      <a href="#how">How it works</a>
+      <a href="#ownership">Ownership</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="nav-right">
+      <a href="#book" class="cta">Book a call</a>
+      <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+        <span class="hbar"></span><span class="hbar"></span><span class="hbar"></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ MOBILE MENU OVERLAY ============ -->
+<div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-label="Main menu" aria-hidden="true">
+  <div class="mm-top">
+    <a class="brand" href="#" tabindex="-1">
+      <span class="mark">H</span>
+      <span>Harri</span>
+    </a>
+    <button class="hamburger close" id="hamburgerClose" aria-label="Close menu">
+      <span class="hbar"></span><span class="hbar"></span><span class="hbar"></span>
+    </button>
+  </div>
+  <div class="mm-body">
+    <nav class="mm-links">
+      <a href="#how">How it works</a>
+      <a href="#ownership">Ownership</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="mm-foot">
+      <div class="mm-contact">Questions? <a href="#book">Book a call with Paul</a></div>
+      <a href="#book" class="btn btn-primary mm-cta">Book a Discovery Call <span class="arr">→</span></a>
+    </div>
+  </div>
+</div>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="bg-glow"></div>
+  <div class="wrap grid">
+    <div class="copy reveal">
+      <div class="pill">
+        <span class="status"></span>
+        <span class="eyebrow">Built By a Contractor · For Contractors</span>
+      </div>
+      <h1>Hire Your First Employee.<br><span>Without Actually Hiring.</span></h1>
+      <p class="sub">A custom AI that runs your back office — estimates, invoicing, scheduling, client follow-ups. Delegate from your phone by text, voice, or photo. Costs less than one month of a full-time hire. Yours forever.</p>
+      <div class="ctas">
+        <a href="#book" class="btn btn-primary">Book a Free Call <span class="arr">→</span></a>
+        <a href="#pricing" class="btn btn-secondary">See Pricing</a>
+      </div>
+      <div class="oc-badge">
+        <span class="oc-mark" aria-hidden="true">◆</span>
+        <span class="oc-label">Powered by OpenClaw</span>
+        <span class="oc-sep">·</span>
+        <button type="button" class="oc-trigger" data-oc-trigger aria-haspopup="dialog" aria-controls="openclawExplainer">Learn more <span class="arr">↗</span></button>
+      </div>
+      <div class="trust">
+        <span>✓ Costs less than one month of a full-time hire</span>
+        <span class="sep"></span>
+        <span>✓ Set up in 7–10 days</span>
+        <span class="sep"></span>
+        <span>✓ Deployed to your server · yours forever</span>
+        <span class="sep"></span>
+        <span class="oc-trust"><span class="oc-long">✓ Built on OpenClaw — the open-source framework trusted by NVIDIA, OpenAI &amp; Mistral</span><span class="oc-short">✓ Built on OpenClaw · NVIDIA-backed framework</span></span>
+      </div>
+    </div>
+
+    <div class="phone-stage reveal">
+
+      <!-- Phone -->
+      <div class="phone">
+        <div class="screen">
+          <div class="notch"><span class="cam"></span></div>
+
+          <div class="status-bar">
+            <span>9:41</span>
+            <span class="icons">
+              <!-- cellular -->
+              <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="0.5"/><rect x="4" y="5" width="3" height="6" rx="0.5"/><rect x="8" y="3" width="3" height="8" rx="0.5"/><rect x="12" y="0" width="3" height="11" rx="0.5"/></svg>
+              <!-- wifi -->
+              <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 4 Q7.5 -1 14 4"/><path d="M3 6.5 Q7.5 3 12 6.5"/><path d="M5.5 9 Q7.5 7.5 9.5 9"/></svg>
+              <!-- battery -->
+              <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x="0.5" y="0.5" width="20" height="10" rx="2.5" stroke="currentColor" opacity="0.4"/><rect x="2" y="2" width="17" height="7" rx="1.2" fill="currentColor"/><rect x="21" y="3.5" width="2" height="4" rx="1" fill="currentColor" opacity="0.4"/></svg>
+            </span>
+          </div>
+
+          <div class="chat-header">
+            <div class="av">H</div>
+            <div class="ident">
+              <div class="name">Harri</div>
+              <div class="presence">online · active now</div>
+            </div>
+            <div class="back">⋯</div>
+          </div>
+
+          <div class="chat-body">
+            <div class="ts">Today 2:14 PM</div>
+            <div class="bubble me">Send Mike the estimate for the access control upgrade — $6,800</div>
+            <div class="bubble them">Done. Estimate sent to Mike at Greenfield Properties <span class="check">✓</span></div>
+            <div class="ts">Today 2:47 PM</div>
+            <div class="bubble them">He just approved it — invoice drafted and ready to send. Want me to fire it over?</div>
+            <div class="bubble me">yes, and schedule the install tuesday AM</div>
+            <div class="bubble them">Invoice out. Install booked Tue Apr 23, 8:30 AM. Mike confirmed <span class="check">✓</span></div>
+          </div>
+
+          <div class="chat-input">
+            <div class="circle">+</div>
+            <div class="field">iMessage</div>
+            <div class="circle">↑</div>
+          </div>
+
+          <div class="home-bar"></div>
+        </div>
+      </div>
+
+      <!-- Floating noti card bottom-left -->
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOUNDER ============ -->
+<section class="founder">
+  <div class="wrap inner reveal">
+    <p>Most AI tools are built by people who've never run a trade business. They look great in demos and fall apart on the job. Harri was built from the inside — by a contractor who was drowning in proposals, invoices, and follow-ups, and needed it to actually work. Every feature exists because it solved a real problem on a real job site. Not a feature request from a focus group.</p>
+    <div class="sig">Built by a contractor · For contractors · Miami, FL</div>
+  </div>
+</section>
+
+<!-- ============ PAIN ============ -->
+<section class="pain" id="pain">
+  <div class="wrap">
+    <div class="layout">
+      <div class="reveal">
+        <div class="sec-head">
+          <span class="eyebrow">The Problem <span class="dot">·</span> 11:47 PM on a Tuesday</span>
+          <h2 class="section-title">You Didn't Start a Business to Do <em>Paperwork.</em></h2>
+          <p class="lede">You're great at the job. But the admin — the estimates, the invoicing, the client follow-ups, the "hey, any update?" texts — is eating nights and weekends. That's where most of the money is lost.</p>
+        </div>
+        <div class="pain-grid">
+          <div class="card">
+            <div class="ico-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+            </div>
+            <h3>Midnight estimates</h3>
+            <p>Writing proposals at 11 PM after a 12-hour day. Half of them never get read in time.</p>
+          </div>
+          <div class="card">
+            <div class="ico-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M3 12h18"/><path d="M3 18h12"/></svg>
+            </div>
+            <h3>Invoices sitting in drafts</h3>
+            <p>Jobs wrapped a week ago. Invoice never went out. Money stuck somewhere between your phone and your inbox.</p>
+          </div>
+          <div class="card">
+            <div class="ico-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9-6-18-3 9H2"/></svg>
+            </div>
+            <h3>Leads that went cold</h3>
+            <p>New inquiry came in Tuesday. You replied Thursday. By then they'd already called someone else.</p>
+          </div>
+          <div class="card">
+            <div class="ico-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <h3>Follow-ups you forgot</h3>
+            <p>"I'll circle back next week." Three weeks go by. The deposit is still pending and the job's on hold.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal">
+        <div class="phone inbox-phone">
+          <div class="screen">
+            <div class="notch"><span class="cam"></span></div>
+            <div class="status-bar">
+              <span>11:47</span>
+              <span class="icons">
+                <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="0.5"/><rect x="4" y="5" width="3" height="6" rx="0.5"/><rect x="8" y="3" width="3" height="8" rx="0.5"/><rect x="12" y="0" width="3" height="11" rx="0.5"/></svg>
+                <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 4 Q7.5 -1 14 4"/><path d="M3 6.5 Q7.5 3 12 6.5"/><path d="M5.5 9 Q7.5 7.5 9.5 9"/></svg>
+                <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x="0.5" y="0.5" width="20" height="10" rx="2.5" stroke="currentColor" opacity="0.4"/><rect x="2" y="2" width="6" height="7" rx="1.2" fill="#E54B4B"/><rect x="21" y="3.5" width="2" height="4" rx="1" fill="currentColor" opacity="0.4"/></svg>
+              </span>
+            </div>
+            <div class="inbox-head">
+              <div class="ttl">Inbox</div>
+              <div class="badge">14</div>
+            </div>
+            <div class="inbox-list">
+              <div class="inbox-row">
+                <span class="dot unread"></span>
+                <div>
+                  <div class="from">Mike Greenfield</div>
+                  <div class="subj">Re: Access control estimate?</div>
+                  <div class="preview">Hey sorry to bug you — just wanted to see if you had a chance to pull…</div>
+                </div>
+                <div class="when">9:12p</div>
+              </div>
+              <div class="inbox-row overdue">
+                <span class="dot overdue"></span>
+                <div>
+                  <div class="from">Harbor Dental</div>
+                  <div class="subj"><span class="tag">Overdue</span>Invoice #2041 — 18 days past due</div>
+                  <div class="preview">Your invoice for $2,850 is currently 18 days past due…</div>
+                </div>
+                <div class="when">6:44p</div>
+              </div>
+              <div class="inbox-row">
+                <span class="dot unread"></span>
+                <div>
+                  <div class="from">Brickell Coffee Co</div>
+                  <div class="subj">New tenant needs camera + access reset?</div>
+                  <div class="preview">Hi — one of our suites is turning over on the 22nd and we need to…</div>
+                </div>
+                <div class="when">4:30p</div>
+              </div>
+              <div class="inbox-row overdue">
+                <span class="dot overdue"></span>
+                <div>
+                  <div class="from">Calle Ocho Group</div>
+                  <div class="subj"><span class="tag">2nd Notice</span>Deposit still outstanding</div>
+                  <div class="preview">Following up on the 50% deposit we discussed on the multi-site camera…</div>
+                </div>
+                <div class="when">2:18p</div>
+              </div>
+              <div class="inbox-row">
+                <span class="dot unread"></span>
+                <div>
+                  <div class="from">Ana (Crew Lead)</div>
+                  <div class="subj">Thursday schedule?</div>
+                  <div class="preview">Where do you want me and Luis first thing? I haven't seen anything…</div>
+                </div>
+                <div class="when">1:02p</div>
+              </div>
+              <div class="inbox-row">
+                <span class="dot empty"></span>
+                <div>
+                  <div class="from">Gustavo Perez</div>
+                  <div class="subj">New inquiry — storefront CCTV + access</div>
+                  <div class="preview">Hi, found you on Google. Need 4 cameras and a keypad this week if possib…</div>
+                </div>
+                <div class="when">11:51a</div>
+              </div>
+            </div>
+            <div class="home-bar"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIDEO DEMO ============ -->
+<section class="video-sec">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow" style="text-align:center; width:100%">Live Demo <span class="dot">·</span> Real Business</span>
+      <h2 class="section-title" style="text-align:center">This Is Harri Running My <em>Actual Business.</em></h2>
+    </div>
+    <p class="reveal" style="text-align:center; font-size:17px; color:var(--text-2); max-width:600px; margin:0 auto 36px; line-height:1.6;">
+      New lead comes in, estimate goes out, job gets scheduled, invoice follows, payment gets chased — all from a text message. Drop your info and I'll send you the demo.
+    </p>
+
+    <form class="book-form reveal" id="demoForm">
+      <input type="text" name="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
+      <div class="field">
+        <label>Name</label>
+        <input type="text" name="name" placeholder="First and last" required>
+      </div>
+      <div class="field">
+        <label>Business Name</label>
+        <input type="text" name="business" placeholder="Your business name">
+      </div>
+      <div class="field">
+        <label>Trade</label>
+        <select name="trade">
+          <option value="">Pick your trade…</option>
+          <option>HVAC</option>
+          <option>Electrical</option>
+          <option>Plumbing</option>
+          <option>Smart Home / Access Control / CCTV</option>
+          <option>Locksmith</option>
+          <option>General Contractor</option>
+          <option>Landscape</option>
+          <option>Roofing</option>
+          <option>Other service trade</option>
+        </select>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Phone</label>
+          <input type="tel" name="phone" placeholder="(305) 555-0142">
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" name="email" placeholder="you@yourbusiness.com" required>
+        </div>
+      </div>
+      <button class="btn btn-primary submit" type="submit">Send Me the Demo <span class="arr">→</span></button>
+      <p class="fine">No spam. Just the demo link in your inbox.</p>
+    </form>
+
+    <div class="book-form reveal" id="demoSuccess" style="display:none; text-align:center;">
+      <div style="width:60px;height:60px;border-radius:50%;background:rgba(111,181,116,0.16);color:var(--green);display:grid;place-items:center;font-size:30px;font-weight:700;margin:0 auto 20px;">✓</div>
+      <h3 style="font-size:22px;font-weight:700;letter-spacing:-0.02em;margin-bottom:10px;color:var(--text);">Check your email.</h3>
+      <p style="font-size:15px;color:var(--text-2);line-height:1.6;max-width:420px;margin:0 auto;">The demo link is on its way. If you don't see it within a couple minutes, check spam.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ OWNERSHIP ============ -->
+<section class="ownership" id="ownership">
+  <div class="wrap">
+    <div class="top">
+      <div class="reveal">
+        <span class="eyebrow">The Thesis <span class="dot">·</span> 01</span>
+        <h2 style="margin-top: 22px">You <em>Own</em> It.<br>Not Rent It.</h2>
+        <p class="callout">Every other tool in your business — <b>Jobber, Housecall Pro, ServiceTitan</b> — is a subscription you'll pay forever. Prices go up. Features get paywalled. Your data lives on their servers. Stop paying and they own everything you built.</p>
+        <p class="callout">Harri is the opposite. Pay once. It's yours. Forever.</p>
+        <p class="vs"><s>$600/mo × 10 years = $72,000</s> &nbsp;→&nbsp; <span style="color:var(--amber)">$4,999 + managed</span></p>
+      </div>
+      <div class="reveal">
+        <div class="server-panel">
+          <div class="tlbar">
+            <span class="tl"></span><span class="tl"></span><span class="tl"></span>
+            <span class="addr">harri.app</span>
+          </div>
+          <div class="body">
+            <div class="row"><span class="k">status</span><span class="v green">ONLINE</span></div>
+            <div class="row"><span class="k">host</span><span class="v">harri.app</span></div>
+            <div class="row"><span class="k">region</span><span class="v">us-east-1 · Miami</span></div>
+            <div class="row"><span class="k">uptime</span><span class="v">47d 12h 03m</span></div>
+            <div class="row"><span class="k">owner</span><span class="v amber">Paul M. (you)</span></div>
+            <div class="row"><span class="k">db_size</span><span class="v">2.1 GB (yours)</span></div>
+            <div class="row"><span class="k">threads_today</span><span class="v">18 active</span></div>
+          </div>
+          <div class="status-bar-ext">
+            <span>last_heartbeat: 14:52:08</span>
+            <span><b>healthy</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="own-cards reveal">
+      <div class="card">
+        <div class="ico-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+        </div>
+        <h3>Deployed to your server</h3>
+        <p>Hosted on a box you own or a cloud account you control. Not ours.</p>
+      </div>
+      <div class="card">
+        <div class="ico-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L3 7v6c0 5 4 9 9 10 5-1 9-5 9-10V7l-9-5z"/></svg>
+        </div>
+        <h3>Your data stays yours</h3>
+        <p>Client threads, invoices, estimates — all in a database you control. Export any time.</p>
+      </div>
+      <div class="card">
+        <div class="ico-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>
+        </div>
+        <h3>No per-user pricing</h3>
+        <p>Add your whole crew. Add your office manager. Same $200/mo, no seat tax.</p>
+      </div>
+      <div class="card">
+        <div class="ico-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4"/><polyline points="10 6 4 12 10 18"/></svg>
+        </div>
+        <h3>Cancel, keep the agent</h3>
+        <p>Stop paying the monthly. Your Harri keeps running on your server. The code is yours.</p>
+      </div>
+      <div class="card">
+        <div class="ico-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6-6 6 6"/><path d="M6 15l6 6 6-6"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+        </div>
+        <h3>On the standard, not locked out</h3>
+        <p>Built on <b>OpenClaw</b>, the open-source agent framework. You're not locked into a proprietary stack — you're plugged into the AI infrastructure layer the whole industry is standardizing on. <button type="button" class="oc-inline" data-oc-trigger>What's OpenClaw? ↗</button></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SMART MONEY ============ -->
+<section class="smart-money">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Market Shift <span class="dot">·</span> 2026</span>
+      <h2 class="section-title">The Infrastructure <em>Everyone's Betting On.</em></h2>
+    </div>
+
+    <p class="observation reveal">
+      OpenClaw isn't a trend — it's becoming the standard. When <b>NVIDIA, OpenAI, and Microsoft</b> all move in the same direction, the contractors who ride the wave win. The ones still waiting for "the right time" get left behind.
+    </p>
+
+    <figure class="jensen reveal">
+      <div class="jensen-mark" aria-hidden="true">"</div>
+      <blockquote class="jensen-quote">OpenClaw is probably the single most important release of software, probably ever.</blockquote>
+      <figcaption class="jensen-cite">
+        <span class="who"><b>Jensen Huang</b>, CEO of NVIDIA</span>
+        <span class="where">Morgan Stanley TMT Conference · March 2026</span>
+      </figcaption>
+    </figure>
+
+    <div class="beats reveal">
+
+      <div class="beat">
+        <div class="lead">
+          <span class="num">Beat 01</span>
+          <h3>OpenClaw is the new Linux.</h3>
+        </div>
+        <p>
+          At <b>GTC 2026</b>, NVIDIA's Jensen Huang said every company now needs "an OpenClaw strategy, just as it once needed a strategy for Linux, HTTP, or Kubernetes." OpenClaw has already surpassed <b>350,000+ GitHub stars</b> and is outpacing Linux itself in growth velocity. <b>OpenAI hired its creator.</b> NVIDIA built NemoClaw — an enterprise reference stack — on top of it. Microsoft is scrambling to build "OpenClaw-like" features into Microsoft 365 Copilot. This is the foundation layer of the AI agent era.
+        </p>
+      </div>
+
+      <div class="beat">
+        <div class="lead">
+          <span class="num">Beat 02</span>
+          <h3>The one-person-company moment.</h3>
+        </div>
+        <p>
+          <b>Anthropic CEO Dario Amodei</b> predicted a one-person billion-dollar company by the end of 2026. <b>Sam Altman</b> has a betting pool with other tech CEOs on which year it happens. For a subcontractor, you don't need "billion-dollar" — you just need an agent doing the work of a <b>$70k/year office manager</b> for a fraction of the cost. That math is already real. Harri is how you get it.
+        </p>
+      </div>
+
+      <div class="beat">
+        <div class="lead">
+          <span class="num">Beat 03</span>
+          <h3>The window is open. For now.</h3>
+        </div>
+        <p>
+          ServiceTitan's <b>2026 State of the Trades</b> report: only <b>25%</b> of residential contractors use AI meaningfully today. Nearly 50% still don't trust it. The 25% are building permanent operational leverage: faster quotes, tighter ops, higher close rates. The 75% will catch up — at which point being early no longer matters. <b>The next 18 months decide who leads their market.</b>
+        </p>
+      </div>
+
+    </div>
+
+    <p class="closer reveal">
+      The smartest move isn't to wait for certainty. <em>It's to get in while there's still an advantage to being early.</em>
+    </p>
+
+    <p class="sources reveal">
+      Sources: NVIDIA keynotes at GTC 2026 &amp; Morgan Stanley TMT Conference · Anthropic Code with Claude 2026 · ServiceTitan 2026 Residential State of the Trades · Computer Weekly · TechCrunch · public company disclosures
+    </p>
+  </div>
+</section>
+
+<!-- ============ FIT CHECK ============ -->
+<section class="fit">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Honest Fit Check <span class="dot">·</span> Read Carefully</span>
+      <h2 class="section-title">Is Harri Right <em>For You?</em></h2>
+      <p class="lede">I'd rather you decide this is wrong for you now than find out after a build. Here's the honest version.</p>
+    </div>
+    <div class="fit-grid">
+      <div class="card fit-card fit-yes reveal">
+        <h3>This is for you if…</h3>
+        <ul>
+          <li><span class="ico">✓</span>You do at least $400K/year in revenue and the admin is the bottleneck, not the work.</li>
+          <li><span class="ico">✓</span>You're the owner-operator and still writing your own estimates, chasing your own invoices.</li>
+          <li><span class="ico">✓</span>You want to own your tools instead of renting them month after month.</li>
+          <li><span class="ico">✓</span>You're comfortable letting an AI draft messages to your clients — with your voice, your rules.</li>
+          <li><span class="ico">✓</span>You're willing to spend 2-3 hours in discovery so we can build it to how you actually work.</li>
+        </ul>
+      </div>
+      <div class="card fit-card fit-no reveal">
+        <h3>This isn't for you if…</h3>
+        <ul>
+          <li><span class="ico">✕</span>You want a swipe-and-go app with a free trial. Harri is a build, not a download.</li>
+          <li><span class="ico">✕</span>You're under $200K/year. The ROI won't land. Come back when you're bigger.</li>
+          <li><span class="ico">✕</span>Your process changes every week and you don't want to write anything down.</li>
+          <li><span class="ico">✕</span>You want a human VA. Harri is an agent — fast, structured, never tired, not a person.</li>
+          <li><span class="ico">✕</span>You need it tomorrow. The build is 7-10 days, and the discovery is non-negotiable.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLATFORMS ============ -->
+<section class="platforms">
+  <div class="wrap">
+    <div class="sec-head reveal" style="text-align:center; margin: 0 auto 20px; align-items:center">
+      <span class="eyebrow">Meets You Where You Are <span class="dot">·</span> No App</span>
+      <h2 class="section-title" style="text-align:center">Your Crew Already Uses These.<br>So Does <em>Harri.</em></h2>
+      <p class="lede" style="text-align:center; margin: 0 auto">Harri lives inside the messaging apps you and your clients already text from. No new app to learn. No login screen. Just a conversation.</p>
+    </div>
+
+    <div class="plat-row">
+      <!-- Platform 1: Secure messenger -->
+      <div class="plat-item reveal">
+        <div class="phone-wrap">
+        <div class="phone plat-secure">
+          <div class="screen">
+            <div class="notch"><span class="cam"></span></div>
+            <div class="status-bar">
+              <span>9:41</span>
+              <span class="icons">
+                <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="0.5"/><rect x="4" y="5" width="3" height="6" rx="0.5"/><rect x="8" y="3" width="3" height="8" rx="0.5"/><rect x="12" y="0" width="3" height="11" rx="0.5"/></svg>
+                <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 4 Q7.5 -1 14 4"/><path d="M3 6.5 Q7.5 3 12 6.5"/><path d="M5.5 9 Q7.5 7.5 9.5 9"/></svg>
+                <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x="0.5" y="0.5" width="20" height="10" rx="2.5" stroke="currentColor" opacity="0.4"/><rect x="2" y="2" width="17" height="7" rx="1.2" fill="currentColor"/><rect x="21" y="3.5" width="2" height="4" rx="1" fill="currentColor" opacity="0.4"/></svg>
+              </span>
+            </div>
+            <div class="chat-header">
+              <div class="av">H</div>
+              <div class="ident">
+                <div class="name">Harri · Office</div>
+                <div class="presence">bot · online</div>
+              </div>
+            </div>
+            <div class="chat-body">
+              <div class="ts">Wed 8:14 AM</div>
+              <div class="bubble me">morning. what's on the board</div>
+              <div class="bubble them">3 jobs scheduled, 2 estimates pending reply, 1 invoice 6 days out.</div>
+              <div class="bubble them">Want the quick brief?</div>
+              <div class="bubble me">yeah</div>
+              <div class="bubble them">8:30 — Brickell Coffee access install · Luis<br>10:00 — Harbor Dental, CCTV upgrade · you<br>2:00 — New lead walkthrough · Calle Ocho</div>
+            </div>
+            <div class="chat-input">
+              <div class="circle">+</div>
+              <div class="field">Message</div>
+              <div class="circle">↑</div>
+            </div>
+            <div class="home-bar"></div>
+          </div>
+        </div>
+        </div>
+        <div class="plat-cap">
+          <div class="name">Telegram</div>
+          <div class="desc">Fast, lightweight, works on any phone. Ideal for crew dispatch.</div>
+        </div>
+      </div>
+
+      <!-- Platform 2: Green chat -->
+      <div class="plat-item reveal">
+        <div class="phone-wrap">
+        <div class="phone plat-green">
+          <div class="screen">
+            <div class="notch"><span class="cam"></span></div>
+            <div class="status-bar">
+              <span style="color:#fff">9:41</span>
+              <span class="icons" style="color:#fff">
+                <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="0.5"/><rect x="4" y="5" width="3" height="6" rx="0.5"/><rect x="8" y="3" width="3" height="8" rx="0.5"/><rect x="12" y="0" width="3" height="11" rx="0.5"/></svg>
+                <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 4 Q7.5 -1 14 4"/><path d="M3 6.5 Q7.5 3 12 6.5"/><path d="M5.5 9 Q7.5 7.5 9.5 9"/></svg>
+                <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x="0.5" y="0.5" width="20" height="10" rx="2.5" stroke="currentColor" opacity="0.4"/><rect x="2" y="2" width="17" height="7" rx="1.2" fill="currentColor"/><rect x="21" y="3.5" width="2" height="4" rx="1" fill="currentColor" opacity="0.4"/></svg>
+              </span>
+            </div>
+            <div class="chat-header">
+              <div class="av">H</div>
+              <div class="ident">
+                <div class="name">Harri — Clients</div>
+                <div class="presence" style="color:rgba(255,255,255,0.7)">replying now</div>
+              </div>
+            </div>
+            <div class="chat-body">
+              <div class="ts">Today 11:22 AM</div>
+              <div class="bubble them">Hey Mrs. Alvarez — happy to help. 4 cameras + keypad at 2201 Biscayne. For that scope you're looking at $1,840 all in, we can be out Friday morning. Want me to book it?</div>
+              <div class="bubble me">(Maria Alvarez) Yes please, before 11 if possible</div>
+              <div class="bubble them">Booked Fri Apr 19, 9:00 AM. Luis will text you 30 min out. Payment link coming after ✓</div>
+            </div>
+            <div class="chat-input">
+              <div class="circle" style="background:#2A3942;color:rgba(255,255,255,0.5)">+</div>
+              <div class="field">Type a message</div>
+              <div class="circle" style="background:#00A884;color:#fff">↑</div>
+            </div>
+            <div class="home-bar"></div>
+          </div>
+        </div>
+        </div>
+        <div class="plat-cap">
+          <div class="name">WhatsApp</div>
+          <div class="desc">What most of your residential clients already have. Harri replies in your voice.</div>
+        </div>
+      </div>
+
+      <!-- Platform 3: Blue messages -->
+      <div class="plat-item reveal">
+        <div class="phone-wrap">
+        <div class="phone plat-blue">
+          <div class="screen">
+            <div class="notch"><span class="cam"></span></div>
+            <div class="status-bar">
+              <span style="color:#fff">9:41</span>
+              <span class="icons" style="color:#fff">
+                <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="0.5"/><rect x="4" y="5" width="3" height="6" rx="0.5"/><rect x="8" y="3" width="3" height="8" rx="0.5"/><rect x="12" y="0" width="3" height="11" rx="0.5"/></svg>
+                <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 4 Q7.5 -1 14 4"/><path d="M3 6.5 Q7.5 3 12 6.5"/><path d="M5.5 9 Q7.5 7.5 9.5 9"/></svg>
+                <svg width="24" height="11" viewBox="0 0 24 11" fill="none"><rect x="0.5" y="0.5" width="20" height="10" rx="2.5" stroke="currentColor" opacity="0.4"/><rect x="2" y="2" width="17" height="7" rx="1.2" fill="currentColor"/><rect x="21" y="3.5" width="2" height="4" rx="1" fill="currentColor" opacity="0.4"/></svg>
+              </span>
+            </div>
+            <div class="chat-header">
+              <div class="av">H</div>
+              <div class="ident">
+                <div class="name">Harri</div>
+                <div class="presence">Text Message</div>
+              </div>
+            </div>
+            <div class="chat-body">
+              <div class="ts">Today 4:08 PM</div>
+              <div class="bubble me">invoice harbor dental for today, $2,850, net 15</div>
+              <div class="bubble them">Sent. Net 15, due May 2. I'll auto-remind at day 10 and day 14 if unpaid <span class="check">✓</span></div>
+              <div class="bubble me">add a note: threw in 2 extra indoor cameras at no charge</div>
+              <div class="bubble them">Note added to job #1184 and referenced on the invoice. Also logged for CRM.</div>
+            </div>
+            <div class="chat-input">
+              <div class="circle" style="background:transparent;border:1px solid rgba(255,255,255,0.15)">+</div>
+              <div class="field">iMessage</div>
+              <div class="circle" style="background:#2B6CFA;color:#fff">↑</div>
+            </div>
+            <div class="home-bar"></div>
+          </div>
+        </div>
+        </div>
+        <div class="plat-cap">
+          <div class="name">iMessage &amp; SMS</div>
+          <div class="desc">Native texting on your iPhone. Zero new habits for you or your clients.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXAMPLE BUILDS ============ -->
+<section class="builds" id="how">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">What's In The Box <span class="dot">·</span> Modular</span>
+      <h2 class="section-title">Every Harri Is <em>Custom-Configured.</em></h2>
+      <p class="lede">You pick what Harri handles. Here are the seven modules most contractors start with — mix and match during discovery.</p>
+    </div>
+
+    <div class="builds-layout">
+      <div class="accordion reveal" id="buildsAccordion">
+        <div class="acc-item open">
+          <button class="acc-head"><span><span class="num">01</span><span class="lbl">Core Operations</span></span><span class="chev">›</span></button>
+          <div class="acc-body">
+            <ul>
+              <li>Job intake and scheduling</li>
+              <li>Crew dispatch + daily briefs</li>
+              <li>Route optimization across a day's stops</li>
+              <li>Real-time status updates to the office</li>
+            </ul>
+          </div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-head"><span><span class="num">02</span><span class="lbl">Client Relations</span></span><span class="chev">›</span></button>
+          <div class="acc-body">
+            <ul>
+              <li>First-response to new inquiries within minutes</li>
+              <li>Appointment confirmations and reminders</li>
+              <li>Post-job thank-yous with review requests</li>
+              <li>Silent-client re-engagement at 30/60/90 days</li>
+            </ul>
+          </div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-head"><span><span class="num">03</span><span class="lbl">Financial</span></span><span class="chev">›</span></button>
+          <div class="acc-body">
+            <ul>
+              <li>Estimate drafting from a text description</li>
+              <li>Invoice generation with your templates</li>
+              <li>Payment tracking and dunning sequences</li>
+              <li>QuickBooks / Xero sync</li>
+            </ul>
+          </div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-head"><span><span class="num">04</span><span class="lbl">Compliance</span></span><span class="chev">›</span></button>
+          <div class="acc-body">
+            <ul>
+              <li>Permit filing reminders by jurisdiction</li>
+              <li>License renewal tracking</li>
+              <li>COI requests and storage</li>
+              <li>Job-site photo logging</li>
+            </ul>
+          </div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-head"><span><span class="num">05</span><span class="lbl">Team</span></span><span class="chev">›</span></button>
+          <div class="acc-body">
+            <ul>
+              <li>Timesheet collection via text</li>
+              <li>PTO and sick-day handling</li>
+              <li>Subcontractor onboarding docs</li>
+              <li>Weekly payroll draft</li>
+            </ul>
+          </div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-head"><span><span class="num">06</span><span class="lbl">Growth &amp; Marketing</span></span><span class="chev">›</span></button>
+          <div class="acc-body">
+            <ul>
+              <li>Google review request automation</li>
+              <li>Referral tracking and rewards</li>
+              <li>Seasonal outreach (AC tune-ups, lock changes)</li>
+              <li>Lead source attribution</li>
+            </ul>
+          </div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-head"><span><span class="num">07</span><span class="lbl">Smart Capture</span></span><span class="chev">›</span></button>
+          <div class="acc-body">
+            <ul>
+              <li>Voicemail-to-ticket transcription</li>
+              <li>Photo-to-estimate from job site</li>
+              <li>Missed call recovery within 60 seconds</li>
+              <li>Weekend / after-hours front desk</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="activity reveal">
+        <div class="act-head">
+          <div>
+            <div class="ttl">Today's Activity</div>
+          </div>
+          <div class="meta"><span class="d"></span><span>Harri · Live</span></div>
+        </div>
+        <div class="act-filters">
+          <span class="chip on">All · 24</span>
+          <span class="chip">Estimates · 6</span>
+          <span class="chip">Invoices · 9</span>
+          <span class="chip">Scheduling · 5</span>
+          <span class="chip">Follow-ups · 4</span>
+        </div>
+        <div class="act-list">
+          <div class="act-row">
+            <div class="check">✓</div>
+            <div class="desc">
+              <div class="t">Estimate sent to Mike Greenfield</div>
+              <div class="s">Access control upgrade · 2201 Biscayne Blvd</div>
+            </div>
+            <div class="amt">$6,800</div>
+            <div class="ago">2m ago</div>
+          </div>
+          <div class="act-row">
+            <div class="check">✓</div>
+            <div class="desc">
+              <div class="t">Invoice paid — Harbor Dental</div>
+              <div class="s">Invoice #2041 · ACH auto-reconciled</div>
+            </div>
+            <div class="amt">$2,850</div>
+            <div class="ago">11m ago</div>
+          </div>
+          <div class="act-row">
+            <div class="check">✓</div>
+            <div class="desc">
+              <div class="t">Appt confirmed with Maria Alvarez</div>
+              <div class="s">CCTV + keypad install · Fri Apr 19, 9:00 AM · Luis</div>
+            </div>
+            <div class="amt neutral">—</div>
+            <div class="ago">26m ago</div>
+          </div>
+          <div class="act-row">
+            <div class="check">✓</div>
+            <div class="desc">
+              <div class="t">Follow-up sent — Calle Ocho Group</div>
+              <div class="s">2nd reminder on 50% deposit</div>
+            </div>
+            <div class="amt">$1,425</div>
+            <div class="ago">41m ago</div>
+          </div>
+          <div class="act-row">
+            <div class="check">✓</div>
+            <div class="desc">
+              <div class="t">New lead replied within 44s</div>
+              <div class="s">Gustavo P. · Storefront CCTV + access · walkthrough booked</div>
+            </div>
+            <div class="amt neutral">—</div>
+            <div class="ago">1h ago</div>
+          </div>
+          <div class="act-row">
+            <div class="check">✓</div>
+            <div class="desc">
+              <div class="t">Review request — Brickell Coffee Co</div>
+              <div class="s">Job #1179 · sent after completion</div>
+            </div>
+            <div class="amt neutral">—</div>
+            <div class="ago">2h ago</div>
+          </div>
+        </div>
+        <div class="act-foot">
+          <span>Since midnight</span>
+          <span><b>24</b> tasks · <b>$11,340</b> moved</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DAILY WORKFLOW ============ -->
+<section class="workflow">
+  <div class="wrap">
+    <div class="sec-head reveal" style="text-align:center; margin: 0 auto 20px; align-items:center">
+      <span class="eyebrow">A Day With Harri <span class="dot">·</span> 3 Threads</span>
+      <h2 class="section-title" style="text-align:center">Just Text. Harri Handles <em>The Rest.</em></h2>
+    </div>
+
+    <div class="wf-grid">
+      <div class="card wf-card reveal">
+        <div class="wf-label">Morning · Estimate</div>
+        <h3>Between stops, send a quote.</h3>
+        <div class="mini-chat">
+          <div class="ts">8:42 AM</div>
+          <div class="b me">new est — 2201 biscayne, access control + 8 cameras w/ cloud storage, $6,800</div>
+          <div class="b them">Draft for Greenfield Properties ready. Want me to send?</div>
+          <div class="b me">send</div>
+          <div class="b them">Sent to Mike at Greenfield Properties <span class="ck">✓</span></div>
+        </div>
+      </div>
+
+      <div class="card wf-card reveal">
+        <div class="wf-label">Afternoon · Invoice</div>
+        <h3>Job wraps, money moves.</h3>
+        <div class="mini-chat">
+          <div class="ts">3:15 PM</div>
+          <div class="b me">wrapped harbor dental. invoice it net 15</div>
+          <div class="b them">Invoice #2042 sent, $2,850 · Net 15 · due May 2.</div>
+          <div class="b them">I'll nudge at day 10 and 14 if unpaid <span class="ck">✓</span></div>
+        </div>
+      </div>
+
+      <div class="card wf-card reveal">
+        <div class="wf-label">Evening · Follow-up</div>
+        <h3>Old lead, warmed back up.</h3>
+        <div class="mini-chat">
+          <div class="ts">7:02 PM</div>
+          <div class="b them">FYI — Calle Ocho never paid their 50%. 2nd nudge sent today.</div>
+          <div class="b them">They just replied. Wiring tomorrow. Want me to schedule the install?</div>
+          <div class="b me">yes, thurs</div>
+          <div class="b them">Booked Thu Apr 25, 8 AM. Confirmed back <span class="ck">✓</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BUILD PROCESS ============ -->
+<section class="build-process">
+  <div class="wrap">
+    <div class="sec-head reveal" style="text-align:center; margin:0 auto 12px; align-items:center">
+      <span class="eyebrow">The Process <span class="dot">·</span> Start To Live</span>
+      <h2 class="section-title" style="text-align:center">From Call To Live Agent<br>In <em>7–10 Days.</em></h2>
+    </div>
+
+    <div class="bp-row reveal">
+      <div class="bp-step">
+        <div class="num">01 · Discovery Call</div>
+        <h3>We map your business.</h3>
+        <p>A 30-minute call. You walk me through your intake, your estimates, your clients, your crew. I take notes.</p>
+        <div class="dur">30 Minutes</div>
+      </div>
+      <div class="bp-conn"></div>
+      <div class="bp-step">
+        <div class="num">02 · Build &amp; Deploy</div>
+        <h3>I build it to your shape.</h3>
+        <p>Custom agent scoped to the modules you picked. Deployed to your server. Your templates, your voice, your rules.</p>
+        <div class="dur">7–10 Days</div>
+      </div>
+      <div class="bp-conn"></div>
+      <div class="bp-step">
+        <div class="num">03 · Training &amp; Go Live</div>
+        <h3>You take the keys.</h3>
+        <p>45-minute handoff. We wire in the messaging channels, test a live thread together, and Harri is yours.</p>
+        <div class="dur">45 Minutes</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ WHY HARRI ============ -->
+<section class="why">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Why Harri <span class="dot">·</span> Different On Purpose</span>
+      <h2 class="section-title">Built By Someone Who <em>Actually Runs</em> A Contracting Business.</h2>
+    </div>
+    <div class="why-grid">
+      <div class="card reveal">
+        <div class="ico-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></div>
+        <h3>No app to download</h3>
+        <p>Harri lives in the texting apps you already use. No logins, no training your crew on new software.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h3>Works while you're on the job</h3>
+        <p>Running wire at 2 PM? Harri is quoting the next lead, booking Tuesday, invoicing what you finished Monday.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
+        <h3>Modular — pick what you need</h3>
+        <p>Seven modules. Start with two, add more later. Don't pay for an all-in-one you'll only use half of.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><line x1="18" y1="8" x2="18" y2="14"/><line x1="21" y1="11" x2="15" y2="11"/></svg></div>
+        <h3>No per-user pricing</h3>
+        <p>Whole crew on it. Whole office on it. Same flat $200/mo. Scale without getting punished.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16"/><path d="M10 6l-6 6 6 6"/><path d="M20 6v12"/></svg></div>
+        <h3>White-glove setup</h3>
+        <p>I do the config. You talk, I build. You don't touch a dashboard until it already works.</p>
+      </div>
+      <div class="card reveal">
+        <div class="ico-box"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <h3>Built by a contractor</h3>
+        <p>I run a contracting business in Miami and built Harri for myself first. You're working with someone who knows the job — not a sales rep who's never written a proposal at 11 PM.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="pricing" id="pricing">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Pricing <span class="dot">·</span> One Time, Not Forever</span>
+      <h2 class="section-title" style="text-align:center">Built Once. <em>Yours Forever.</em></h2>
+      <p class="lede" style="text-align:center; margin:0 auto">No seats. No tiers. No "contact us" games. Here's what it costs.</p>
+    </div>
+
+    <div class="price-card reveal">
+      <div class="ribbon">Founding Pricing · Closes After Customer #5</div>
+      <div class="body">
+
+        <div class="fee-block">
+          <div class="kicker">One-Time Build Fee</div>
+          <div class="lock-line"><b>Next price: $7,999.</b> This rate is locked for founding customers only.</div>
+          <div class="fee-row">
+            <span class="amt">$4,999</span>
+            <span class="lbl">paid once</span>
+          </div>
+          <p>A full custom build for your business. Discovery call, configuration, integrations, deployment to your server, and a live training session. Delivered in 7–10 days.</p>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="plan-card">
+          <span class="rec-tag">Recommended</span>
+          <div class="kicker" style="margin-top: 6px">Managed</div>
+          <div class="mo-row">
+            <span class="amt">$199</span>
+            <span class="lbl">/ month · cancel anytime</span>
+          </div>
+          <p class="desc">You handle nothing. I keep your Harri running, current, and tuned to your business. Covers one agent — the one running your back office.</p>
+          <ul>
+            <li><svg class="chk" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Managed hosting on the VPS where your Harri runs</li>
+            <li><svg class="chk" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>LLM and voice-transcription API costs covered — I pay the bills, you don't</li>
+            <li><svg class="chk" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Software updates — new capabilities, model upgrades, bug fixes</li>
+            <li><svg class="chk" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Break-fix support — if something breaks, I fix it. Direct text or email.</li>
+            <li><svg class="chk" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Add skills or adjust behavior as your business evolves</li>
+          </ul>
+        </div>
+
+        <div class="self-managed">
+          <div class="head"><b>Self-managed</b><span>— $0/mo</span></div>
+          <p>Prefer to run it yourself? After your build, you get a handoff training session and a maintenance guide. You cover your own hosting and API costs, and you keep it running. If something breaks and you want my help, I'm available on a per-incident basis.</p>
+        </div>
+
+        <div class="whatbox">
+          <div class="kicker" style="margin-bottom: 12px">What Your Harri Actually Does</div>
+          <p>Your Harri handles the back-office admin that keeps you up at night. Delegate any task by chat, voice note, or a photo from the job site (measurements, hardware, a business card, a napkin sketch). Harri reads it, understands it, executes.</p>
+          <div class="grid2">
+            <div>· Reads and replies to client emails</div>
+            <div>· Drafts and sends estimates</div>
+            <div>· Schedules jobs and sends reminders</div>
+            <div>· Creates invoices and chases payment</div>
+            <div>· Builds client profiles from notes</div>
+            <div>· Logs materials and expenses</div>
+            <div>· Follows up after every job</div>
+            <div>· Requests reviews, posts updates</div>
+          </div>
+        </div>
+
+        <div class="multi-note">
+          <b>Need more than one agent?</b> See the Multi-Agent Enterprise tier below — we scope it on a call.
+        </div>
+
+        <a href="#book" class="btn btn-primary">Book a Free Call <span class="arr">→</span></a>
+        <p class="fine">Free 30-minute call. No obligation. I'll tell you if it's a bad fit.</p>
+      </div>
+    </div>
+
+    <div class="enterprise-card reveal">
+      <div class="left">
+        <span class="eyebrow">For Bigger Operations</span>
+        <h3>Multi-Agent Enterprise</h3>
+        <p>If you run a larger operation — 10 to 50 employees, multiple roles, complex workflows — one agent isn't enough. We build custom AI teams: one agent for the office manager, one for dispatch, one for the bookkeeper, one for the field. Each agent trained on its role. All of them working in coordination, on your infrastructure.</p>
+        <div class="pricing-note">Custom pricing · Built to scope</div>
+      </div>
+      <div class="right">
+        <a href="#book" class="ent-cta">Talk to Paul <span class="arr">→</span></a>
+      </div>
+    </div>
+
+    <div class="price-compare reveal">
+      <h4>3-year total cost</h4>
+      <p class="sub">Real math on what you'd spend over 36 months.</p>
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>Tool</th>
+            <th>Setup</th>
+            <th>Monthly</th>
+            <th>Per-user</th>
+            <th class="total">3-Year Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="harri">
+            <td>Harri (you)</td>
+            <td>$4,999</td>
+            <td>$199</td>
+            <td>$0</td>
+            <td class="total">$12,163</td>
+          </tr>
+          <tr>
+            <td>ServiceTitan (8 seats)</td>
+            <td>$3,500</td>
+            <td>$398</td>
+            <td>$49</td>
+            <td class="total">$31,628</td>
+          </tr>
+          <tr>
+            <td>Housecall Pro (Max)</td>
+            <td>$0</td>
+            <td>$389</td>
+            <td>Included</td>
+            <td class="total">$14,004</td>
+          </tr>
+          <tr>
+            <td>Jobber (Grow + Add-ons)</td>
+            <td>$0</td>
+            <td>$249</td>
+            <td>$29</td>
+            <td class="total">$13,968</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="sub" style="margin-top: 20px">Their prices go up every year. Yours doesn't.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="sec-head reveal" style="text-align:center; margin:0 auto; align-items:center">
+      <span class="eyebrow">FAQ <span class="dot">·</span> Short Answers</span>
+      <h2 class="section-title" style="text-align:center">Things Contractors <em>Actually Ask</em> Me.</h2>
+    </div>
+
+    <div class="faq-groups">
+
+      <div class="faq-group reveal">
+        <div class="g-label">The Basics</div>
+        <div class="faq-item open">
+          <button class="faq-q"><span class="t">What does "your own AI employee" actually mean?</span>
+            <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 6 8 10 12 6"/></svg>
+          </button>
+          <div class="faq-a"><p>A custom agent trained on your business — your templates, your tone, your pricing, your scheduling rules. It answers in your voice, drafts your documents, and never clocks out. It's not a chatbot bolted onto a generic platform; it's a deployment built for your shop.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q"><span class="t">How is this different from Jobber, Housecall Pro, or ServiceTitan?</span>
+            <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 6 8 10 12 6"/></svg>
+          </button>
+          <div class="faq-a"><p>Those are dashboards — great if someone has two hours a day to sit in one. Harri is a conversation. It runs from a text message, deploys to your server (not theirs), and you own the code. No seat pricing, no feature paywalls, no annual increases.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q"><span class="t">What trades is it for?</span>
+            <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 6 8 10 12 6"/></svg>
+          </button>
+          <div class="faq-a"><p>Smart home / access control / CCTV, HVAC, electrical, plumbing, GC, landscape, pool, roofing, low-voltage, locksmith. Basically any service-trade contractor running $400K–$5M in revenue with an owner doing too much admin.</p></div>
+        </div>
+      </div>
+
+      <div class="faq-group reveal">
+        <div class="g-label">Setup &amp; Integration</div>
+        <div class="faq-item">
+          <button class="faq-q"><span class="t">Do I need a tech person?</span>
+            <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 6 8 10 12 6"/></svg>
+          </button>
+          <div class="faq-a"><p>No. I deploy it for you. The $200/mo covers the server and the maintenance. You never log into anything unless you want to.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q"><span class="t">Will it work with my QuickBooks / Xero / calendar?</span>
+            <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 6 8 10 12 6"/></svg>
+          </button>
+          <div class="faq-a"><p>Yes to all of the above, plus Google / Apple calendar, Gmail, Outlook, and Stripe. Integrations are part of the build — not an add-on.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q"><span class="t">What messaging platforms can it reply on?</span>
+            <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 6 8 10 12 6"/></svg>
+          </button>
+          <div class="faq-a"><p>iMessage, SMS, the major chat apps your clients use, and email. We wire up whichever ones your business actually runs through — most contractors pick two or three.</p></div>
+        </div>
+      </div>
+
+      <div class="faq-group reveal">
+        <div class="g-label">Risk &amp; Reversibility</div>
+        <div class="faq-item">
+          <button class="faq-q"><span class="t">What if I want out?</span>
+            <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 6 8 10 12 6"/></svg>
+          </button>
+          <div class="faq-a"><p>Cancel the $200/mo and the agent keeps running on your server. If you want me off it entirely, I hand you the keys and walk away. The code and the data are yours either way.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q"><span class="t">What if the AI says something dumb to a client?</span>
+            <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 6 8 10 12 6"/></svg>
+          </button>
+          <div class="faq-a"><p>Harri has a review queue for anything outside pre-approved patterns — estimates over a threshold, unusual requests, new clients. You see it before it sends, tap approve, and that's it. You're always in the loop.</p></div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q"><span class="t">Is my client data safe?</span>
+            <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 6 8 10 12 6"/></svg>
+          </button>
+          <div class="faq-a"><p>It lives on your server, in your database, on your domain. I don't have access unless you give it to me for a maintenance window. No third party trains on your data. Ever.</p></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ BOOKING ============ -->
+<section class="book" id="book">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Book A Call <span class="dot">·</span> 30 Minutes · Free</span>
+      <h2 class="section-title" style="text-align:center">Book Your Free 30-Minute <em>Discovery Call.</em></h2>
+      <p class="lede" style="text-align:center; margin: 0 auto">No pitch. No deck. You walk me through your business — I tell you honestly if Harri is a fit.</p>
+    </div>
+
+    <form class="book-form reveal" id="bookForm">
+      <input type="text" name="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;">
+      <div class="field">
+        <label>Name</label>
+        <input type="text" name="name" placeholder="First and last" required>
+      </div>
+      <div class="field">
+        <label>Business Name</label>
+        <input type="text" name="business" placeholder="Your business name" required>
+      </div>
+      <div class="field">
+        <label>Trade</label>
+        <select name="trade" required>
+          <option value="">Pick your trade…</option>
+          <option>HVAC</option>
+          <option>Electrical</option>
+          <option>Plumbing</option>
+          <option>Smart Home / Access Control / CCTV</option>
+          <option>Locksmith</option>
+          <option>General Contractor</option>
+          <option>Landscape</option>
+          <option>Roofing</option>
+          <option>Other service trade</option>
+        </select>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Phone</label>
+          <input type="tel" name="phone" placeholder="(305) 555-0142" required>
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" name="email" placeholder="you@yourbusiness.com" required>
+        </div>
+      </div>
+      <button class="btn btn-primary submit" type="submit">Book My Discovery Call <span class="arr">→</span></button>
+      <p class="fine">I reply personally within 24 hours. No automated funnel.</p>
+    </form>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+  <div class="wrap inner">
+    <div class="brand">
+      <span class="mark">H</span>
+      <span>Harri · Built in Miami by a contractor, for contractors</span>
+    </div>
+    <div>© 2026 Harri.</div>
+  </div>
+</footer>
+
+<!-- ============ OPENCLAW EXPLAINER POPOVER / SHEET ============ -->
+<div class="oc-pop" id="openclawExplainer" role="dialog" aria-modal="true" aria-labelledby="ocHeading" data-open="false">
+  <div class="oc-backdrop"></div>
+  <div class="oc-card" role="document">
+    <button type="button" class="oc-close" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="oc-head">
+      <span class="dia">◆</span>
+      <span>Powered by OpenClaw</span>
+    </div>
+    <h3 id="ocHeading">What is OpenClaw?</h3>
+    <p>Think of OpenClaw as the <b>operating system for AI agents</b>. ChatGPT can only talk — it tells you what to do. OpenClaw agents can actually <b>do things</b>: send emails, create invoices, schedule jobs, read messages and reply to them. The difference is like hiring a consultant vs. hiring an employee.</p>
+    <p>It's open-source, runs on your own server, and is what NVIDIA's CEO called "probably the single most important release of software, probably ever."</p>
+    <p>Your Harri is a custom OpenClaw agent built specifically for your contracting business.</p>
+  </div>
+</div>
+
+<script>
+  // Enable JS-based reveals only if JS runs
+  document.documentElement.classList.add('js');
+
+  // Scrolled nav border
+  const nav = document.getElementById('nav');
+  const onScroll = () => {
+    if (window.scrollY > 10) nav.classList.add('scrolled');
+    else nav.classList.remove('scrolled');
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Reveals are CSS-visible by default — no JS animation needed.
+
+  // Accordion (Example Builds)
+  document.querySelectorAll('#buildsAccordion .acc-item').forEach(item => {
+    item.querySelector('.acc-head').addEventListener('click', () => {
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('#buildsAccordion .acc-item').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-item').forEach(item => {
+    item.querySelector('.faq-q').addEventListener('click', () => {
+      item.classList.toggle('open');
+    });
+  });
+
+  // Mobile menu
+  const hamburger = document.getElementById('hamburger');
+  const hamburgerClose = document.getElementById('hamburgerClose');
+  const mobileMenu = document.getElementById('mobileMenu');
+  const body = document.body;
+
+  const focusableSel = 'a[href], button:not([disabled])';
+
+  function openMenu() {
+    mobileMenu.classList.add('is-open');
+    mobileMenu.setAttribute('aria-hidden', 'false');
+    hamburger.classList.add('is-open');
+    hamburger.setAttribute('aria-expanded', 'true');
+    body.classList.add('menu-open');
+    const first = mobileMenu.querySelector('.mm-links a');
+    if (first) first.focus({ preventScroll: true });
+  }
+  function closeMenu() {
+    mobileMenu.classList.remove('is-open');
+    mobileMenu.setAttribute('aria-hidden', 'true');
+    hamburger.classList.remove('is-open');
+    hamburger.setAttribute('aria-expanded', 'false');
+    body.classList.remove('menu-open');
+    hamburger.focus({ preventScroll: true });
+  }
+  hamburger.addEventListener('click', () => {
+    if (mobileMenu.classList.contains('is-open')) closeMenu();
+    else openMenu();
+  });
+  hamburgerClose.addEventListener('click', closeMenu);
+
+  // Close on any link tap inside menu
+  mobileMenu.querySelectorAll('a[href]').forEach(a => {
+    a.addEventListener('click', () => {
+      // brief delay so the browser registers the hash change
+      setTimeout(closeMenu, 50);
+    });
+  });
+
+  // ESC + focus trap
+  document.addEventListener('keydown', (e) => {
+    if (!mobileMenu.classList.contains('is-open')) return;
+    if (e.key === 'Escape') { closeMenu(); return; }
+    if (e.key === 'Tab') {
+      const focusables = mobileMenu.querySelectorAll(focusableSel);
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  /* ============ OpenClaw popover / sheet ============ */
+  const ocPop = document.getElementById('openclawExplainer');
+  const ocCard = ocPop.querySelector('.oc-card');
+  let ocLastFocus = null;
+  function openOc(trigger) {
+    ocLastFocus = trigger || document.activeElement;
+    ocPop.setAttribute('data-open', 'true');
+    document.body.style.overflow = 'hidden';
+    requestAnimationFrame(() => {
+      const close = ocPop.querySelector('.oc-close');
+      if (close) close.focus();
+    });
+  }
+  function closeOc() {
+    ocPop.setAttribute('data-open', 'false');
+    document.body.style.overflow = '';
+    if (ocLastFocus && ocLastFocus.focus) ocLastFocus.focus();
+  }
+  document.querySelectorAll('[data-oc-trigger]').forEach(btn => {
+    btn.addEventListener('click', (e) => { e.preventDefault(); openOc(btn); });
+  });
+  ocPop.querySelector('.oc-backdrop').addEventListener('click', closeOc);
+  ocPop.querySelector('.oc-close').addEventListener('click', closeOc);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && ocPop.getAttribute('data-open') === 'true') closeOc();
+  });
+
+  // Lead forms (demo gate + book a call)
+  function wireLeadForm({ formId, successId, type, successText }) {
+    const form = document.getElementById(formId);
+    if (!form) return;
+    const successEl = successId ? document.getElementById(successId) : null;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const submit = form.querySelector('button[type="submit"]');
+      submit.disabled = true;
+      submit.innerHTML = 'Sending…';
+      const fd = new FormData(form);
+      const payload = { type };
+      fd.forEach((v, k) => { payload[k] = v; });
+      try {
+        const res = await fetch('/api/lead', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error('bad response');
+        if (successEl) {
+          form.style.display = 'none';
+          successEl.style.display = 'block';
+          successEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+          submit.innerHTML = successText || 'Sent ✓';
+          submit.style.background = '#6FB574';
+        }
+      } catch (err) {
+        submit.disabled = false;
+        submit.innerHTML = 'Try again';
+        submit.style.background = '#E54B4B';
+      }
+    });
+  }
+
+  wireLeadForm({ formId: 'demoForm', successId: 'demoSuccess', type: 'demo' });
+  wireLeadForm({ formId: 'bookForm', type: 'book', successText: "Booked — I'll text you within 24h" });
+</script>
+
+</body>
+</html>
